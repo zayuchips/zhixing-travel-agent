@@ -21,7 +21,19 @@
     wLeft: 344, wRight: 320, lc: false, rc: false, collapsedDays: {},
     multi: { on: false, side: null, pick: {} }, press: null, justDragged: false,
     cats: {}, explore: {}, exploreMoved: false, exploreLoading: false,
-    addDay: 1
+    addDay: 1,
+    page: "plan", transportFocus: null, costsFocus: null, listsFocus: null,
+    dirtyMain: false, sectionDirty: { costs: false, lists: false },
+    sectionTimer: null, sectionQueue: [], sectionBusy: false, sectionPromise: null,
+    pagesBound: false, pageJump: false, sortingDay: null
+  };
+
+  var PAGES = ["plan", "transport", "costs", "lists"];
+  var PILL_HINT = {
+    plan: "说一句：把第二天下午换成室内",
+    transport: "说一句：第二天改成打车，回程改高铁",
+    costs: "说一句：记一笔，午饭 68 元",
+    lists: "说一句：帮我列一份 2 天行李清单"
   };
 
   /* ---------------- 基础工具 ---------------- */
@@ -77,6 +89,78 @@
   function setStatus(text) { $("pill-status").textContent = text || ""; }
   function setSaveState(text) { $("save-state").textContent = text || ""; }
 
+  /* ---------------- 页签与 hash 路由 ---------------- */
+  function pageFromHash() {
+    var h = String(location.hash || "").replace(/^#/, "");
+    return PAGES.indexOf(h) >= 0 ? h : "plan";
+  }
+
+  function applyPageShell() {
+    PAGES.forEach(function (p) {
+      var box = document.getElementById(p === "plan" ? "tab-plan" : "page-" + p);
+      if (box) { box.hidden = (p !== S.page); }
+    });
+    $$(".tt-tab").forEach(function (b) {
+      var on = b.dataset.tab === S.page;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.body.classList.toggle("page-mode", S.page !== "plan");
+  }
+
+  function gotoTab(tab, focus) {
+    if (PAGES.indexOf(tab) < 0) { return; }
+    S.page = tab;
+    if (("#" + tab) !== location.hash) {
+      S.pageJump = true;
+      try { location.hash = tab; } catch (e) { /* 忽略 */ }
+      setTimeout(function () { S.pageJump = false; }, 0);
+    }
+    applyPageShell();
+    renderAll();
+    if (tab === "plan" && S.map) {
+      setTimeout(function () { S.map.invalidateSize(); }, 60);
+    }
+    if (focus) {
+      setTimeout(function () { var el = $("pill-input"); if (el) { el.focus(); } }, 30);
+    }
+  }
+
+  function ensurePagesBound() {
+    if (S.pagesBound || !window.ZXPages) { return; }
+    Object.keys(window.ZXPages).forEach(function (k) {
+      var mod = window.ZXPages[k];
+      if (mod && typeof mod.bind === "function") {
+        try { mod.bind(); } catch (e) { console.error(e); }
+      }
+    });
+    S.pagesBound = true;
+  }
+
+  function renderPage() {
+    ensurePagesBound();
+    var mod = window.ZXPages && window.ZXPages[S.page];
+    if (mod && typeof mod.render === "function") { mod.render(); }
+  }
+
+  function handleGoto(el) {
+    var to = el.dataset.goto;
+    if (to === "transport") {
+      var day = el.dataset.focusDay;
+      S.transportFocus = el.dataset.focus === "trip" || !day
+        ? { type: "trip" }
+        : { type: "day", day: +day };
+      gotoTab("transport");
+      return;
+    }
+    if (PAGES.indexOf(to) >= 0) { gotoTab(to); }
+  }
+
+  function jumpTransport(focus) {
+    S.transportFocus = focus;
+    gotoTab("transport");
+  }
+
   /* ---------------- 登录 ---------------- */
   function initAuth() {
     var mode = "login";
@@ -117,10 +201,15 @@
     $("app").classList.remove("hidden");
     if (S.booted) { return; }
     S.booted = true;
+    S.page = pageFromHash();
+    if (!location.hash) {
+      try { history.replaceState(null, "", "#plan"); } catch (e) { /* 老浏览器忽略 */ }
+    }
     initTheme();
     initSplitter();
     initMap();
     bindUI();
+    applyPageShell();
     syncMobile();
     loadTrips().then(function (list) {
       if (list.length) { loadTrip(list[0].id); }
@@ -198,24 +287,30 @@
 
   function renderAll(fit) {
     var ok = hasPlan();
-    $("empty-stage").hidden = ok;
+    applyPageShell();
+    $("empty-stage").hidden = ok || S.page !== "plan";
     renderTop();
-    renderDays();
-    renderCost();
-    renderPool();
-    renderBulks();
-    renderCats();
-    renderScope();
-    syncRoutesBtn();
-    renderTripCtl();
-    if (ok) { mapPaint(fit); } else { mapClear(); }
+    if (S.page === "plan") {
+      renderDays();
+      renderCost();
+      renderPool();
+      renderBulks();
+      renderCats();
+      renderScope();
+      syncRoutesBtn();
+      renderTripCtl();
+      if (ok) { mapPaint(fit); } else { mapClear(); }
+    }
+    renderPage();
   }
 
   function renderTop() {
     if (!hasPlan()) {
       $("trip-title").textContent = "还没有行程";
       $("trip-sub").textContent = "在下面说一句，我来排";
-      $("pill-input").placeholder = "说一句：泉州 2 天，预算 1200，想看古建筑";
+      $("pill-input").placeholder = S.page === "plan"
+        ? "说一句：泉州 2 天，预算 1200，想看古建筑"
+        : (PILL_HINT[S.page] || PILL_HINT.plan);
       $("btn-undo").disabled = true;
       return;
     }
@@ -224,9 +319,9 @@
     var bits = [];
     if (p.start_date) { bits.push(p.start_date + " 起"); }
     if (s.budget) { bits.push("预算 ¥" + s.budget); }
-    bits.push("已排 ¥" + (s.total_cost || 0));
+    bits.push("已排 ¥" + (s.grand_total != null ? s.grand_total : (s.total_cost || 0)));
     $("trip-sub").textContent = bits.join(" · ");
-    $("pill-input").placeholder = "说一句：把第二天下午换成室内";
+    $("pill-input").placeholder = PILL_HINT[S.page] || PILL_HINT.plan;
     $("btn-undo").disabled = !S.hist.length;
   }
 
@@ -243,7 +338,7 @@
     days.forEach(function (d) { total += (d.attractions || []).filter(function (a) { return !a.skipped; }).length; });
     $("days-meta").textContent = days.length + " 天 · " + total + " 点";
 
-    body.innerHTML = modeBar({}, "trip") + days.map(function (day, di) {
+    body.innerHTML = transportStrip() + days.map(function (day, di) {
       var rows = dayRows(day);
       var multi = S.multi.on && S.multi.side === "days";
       var seenSpot = false;
@@ -268,6 +363,9 @@
           timePill = '<span class="dp-pill">' + clockGlyph() +
             escapeHtml((it.arrival || it.time || "") + (it.departure ? "–" + it.departure : "")) + "</span>";
         }
+        if (!isMeal && !isNote && it.order_locked) {
+          timePill += '<i class="dp-lock" title="顺序已锁定，顺路排序不会移动它">' + lockGlyph() + "</i>";
+        }
 
         var pills = [];
         if (isMeal) {
@@ -284,24 +382,20 @@
           pills.push('<span class="dp-pill ok">★ ' + it.rating + "</span>");
         }
 
-        // 点位之间那截通勤：本身就是一个控件（线—胶囊—线），点开改这一段
+        // 点位之间那截通勤：只读展示，点一下去交通页改这一段
         var leg = "";
         if (!isMeal && !isNote) {
           if (seenSpot && (it.transit_min || it.transit_km)) {
             var segOwn = (it.transit_manual || "").trim();
             var segMode = legMode(it, day);
-            var fromDay = (day.transportation || "").trim();
-            leg = '<button class="leg ' + (segOwn ? "own" : "inh") + '" data-leg="' +
-              day.index + ":" + seq + '" title="' + escapeHtml(segOwn
-                ? "这一段单独用「" + segMode + "」，点一下改"
-                : "跟随" + (fromDay ? " D" + day.index : "整趟") + "（" + segMode + "），点一下可单独改") + '">' +
+            leg = '<button class="leg ' + (segOwn ? "own" : "inh") + '" data-jumpleg="' +
+              day.index + ":" + seq + '" title="去交通页修改">' +
               '<span class="leg-pill">' + legGlyph(it.transit_mode || segMode) +
                 '<b>' + escapeHtml(it.transit_mode || segMode) + "</b>" +
                 '<span class="leg-min">' + (it.transit_min || 0) + " 分钟</span>" +
                 (it.transit_km ? '<em>' + it.transit_km + " km</em>" : "") +
                 (it.transit_estimated ? '<i class="leg-est" title="按平均速度估算，不是实时路线">估</i>' : "") +
                 (segOwn ? '<i class="leg-dot" aria-hidden="true"></i>' : "") +
-                caretGlyph() +
               "</span></button>";
           }
           seenSpot = true;
@@ -380,6 +474,24 @@
     paintSelection();
   }
 
+  /* 行程页只读交通摘要：点一下去交通页改 */
+  function transportSummaryText() {
+    var days = (S.plan && S.plan.days) || [];
+    var bits = ["市内 " + tripMode()];
+    days.forEach(function (d) {
+      var own = (d.transportation || "").trim();
+      if (own) { bits.push("D" + d.index + " " + own); }
+    });
+    return bits.join(" · ");
+  }
+
+  function transportStrip() {
+    return '<button class="transit-strip" data-goto="transport" data-focus="trip" title="去交通页修改城际与市内交通">' +
+      '<span class="ts-ic">' + legGlyph(tripMode()) + "</span>" +
+      "<span>" + escapeHtml(transportSummaryText()) + "</span>" +
+      "<em>去交通页 →</em></button>";
+  }
+
   /* 大交通卡片：「A 至 B + 时刻 + 车次」的整块
      去程放最上面、返程放最后一天下面；没填就只在首/尾给一个「＋ 加去程」的窄卡 */
   /* ---------------- 大交通：booking（可拖天 / 带状态 / 可多段） ----------------
@@ -440,8 +552,8 @@
     }).join("");
     var status = b.status || "todo";
     return '<div class="trip-leg ' + (isIn ? "in" : "out") + " s-" + status +
-      '" data-bk="' + escapeHtml(b.id) + '" tabindex="0" role="button"' +
-      ' title="点开编辑；拖动可放到别的天">' +
+      '" data-jumpbk="' + escapeHtml(b.id) + '" tabindex="0" role="button"' +
+      ' title="去交通页查看 / 修改">' +
       '<span class="tl-ic">' + icon + "</span>" +
       '<span class="tl-main"><b>' + escapeHtml(from + " 至 " + to) + "</b>" +
       (span ? '<span class="dp-pill time tl-time">' + clockGlyph() + escapeHtml(span) + "</span>" : "") +
@@ -453,10 +565,8 @@
   }
 
   function emptyBookingCard(kind) {
-    return '<button class="trip-leg empty" data-newbk="' + kind + '">' +
-      '<span class="tl-ic">' + legGlyph("高铁") + "</span>" +
-      '<span class="tl-main"><b>' + (kind === "in" ? "加去程" : "加返程") + "</b>" +
-      '<small>点这里填航班 / 车次</small></span><span class="tl-go">＋</span></button>';
+    return '<button class="trip-leg empty bk-hint" data-goto="transport">' +
+      '<span class="tl-main"><b>城际交通在交通页添加 →</b></span></button>';
   }
 
   /* 一天里的大交通卡：去程坐在自己那天最上面，其余段坐在最下面 */
@@ -493,8 +603,13 @@
       pills.push('<button class="dpill add" data-edit="stay">' + bedGlyph() + " 加住宿</button>");
     }
 
-    // 交通不再是「一颗药丸点开弹层第三页」，而是一排五格，当前值高亮
-    return '<div class="dh-pills">' + pills.join("") + modeBar(day) + "</div>";
+    // 交通不再在行程页编辑：只显示生效方式，点一下去交通页改
+    var own = (day.transportation || "").trim();
+    pills.push('<button class="day-mode-link' + (own ? " own" : "") +
+      '" data-goto="transport" data-focus-day="' + day.index +
+      '" title="去交通页修改这天的交通">' + legGlyph(dayMode(day)) +
+      "<span>市内：" + escapeHtml(dayMode(day)) + (own ? " · 本天" : "") + "</span></button>");
+    return '<div class="dh-pills">' + pills.join("") + "</div>";
   }
 
   /* 酒店 ↔ 行程的往返段：住在哪、走过去多久。
@@ -506,29 +621,11 @@
     if (!leg) { return ""; }
     var name = hl.name || "住宿";
     var label = which === "in" ? name + " → 今天第一站" : "今天最后一站 → " + name;
-    return '<button class="hleg' + (hl.manual ? " own" : "") + '" data-hleg="' +
-      day.index + ":" + which + '" title="' +
-      escapeHtml("往返" + name + "按「" + hl.mode + "」算，点一下可单独改") + '">' +
+    return '<button class="hleg' + (hl.manual ? " own" : "") + '" data-jumphleg="' +
+      day.index + ":" + which + '" title="去交通页修改">' +
       bedGlyph() + '<span class="hleg-txt">' + escapeHtml(label) + "</span>" +
       '<span class="hleg-meta">' + escapeHtml(hl.mode) + " " + leg.min + " 分钟" +
-      (leg.km ? " · " + leg.km + " km" : "") + "</span>" + caretGlyph() + "</button>";
-  }
-
-  /* 五格分段控件。kind=trip 改整趟默认，否则改这一天的覆盖 */
-  function modeBar(day, kind) {
-    var isTrip = kind === "trip";
-    var cur = isTrip ? tripMode() : dayMode(day);
-    var own = isTrip ? true : !!(day.transportation || "").trim();
-    return '<div class="mode-bar' + (isTrip ? " trip" : "") + '"' +
-      (isTrip ? ' data-tripmode="1"' : ' data-daymode="' + day.index + '"') + ">" +
-      '<span class="mb-lab">' + (isTrip ? "整趟" : "市内") + "</span>" +
-      '<div class="mb-seg">' + LOCAL_MODES.map(function (m) {
-        return '<button data-mode="' + m + '"' + (m === cur ? ' class="on"' : "") + ">" + m + "</button>";
-      }).join("") + "</div>" +
-      (isTrip ? "" : '<i class="mb-src' + (own ? " own" : "") + '" title="' +
-        (own ? "这一天单独设过，不跟整趟一起变" : "跟着整趟默认") + '">' +
-        (own ? "本天" : "整趟") + "</i>") +
-      "</div>";
+      (leg.km ? " · " + leg.km + " km" : "") + "</span></button>";
   }
 
   function svgIcon(path, size) {
@@ -559,6 +656,9 @@
   }
   function clockGlyph() {
     return svgIcon('<circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l2.8 1.8"/>', 10);
+  }
+  function lockGlyph() {
+    return svgIcon('<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', 11);
   }
   function swapGlyph() {
     return svgIcon('<path d="M4 9h12l-2.6-2.6M20 15H8l2.6 2.6"/>', 12);
@@ -629,17 +729,19 @@
     var bar = $("cost-bar");
     if (!hasPlan()) { bar.innerHTML = ""; return; }
     var s = S.plan.summary || {};
-    var total = s.total_cost || 0;
+    var total = s.grand_total != null ? s.grand_total : (s.total_cost || 0);
     var budget = s.budget || 0;
     var pct = budget ? Math.min(100, Math.round(total / budget * 100)) : 0;
-    bar.innerHTML = '<div class="cost-row"><b>¥' + total + "</b>" +
+    bar.innerHTML = '<button class="cost-jump" data-goto="costs" title="去费用页看预算与记账">' +
+      '<div class="cost-row"><b>¥' + total + "</b>" +
       (budget ? "<span>/ 预算 ¥" + budget + "</span><span>" + pct + "%</span>" : "<span>未设预算</span>") +
       "</div>" +
       (budget ? '<div class="cost-bar"><i style="width:' + pct + '%"></i></div>' : "") +
       '<div class="cost-parts"><span>门票 ¥' + (s.ticket_cost || 0) + "</span>" +
       "<span>住宿 ¥" + (s.hotel_cost || 0) + "</span>" +
       "<span>餐饮 ¥" + (s.food_cost || 0) + "</span>" +
-      "<span>交通 ¥" + (s.transport_cost || 0) + "</span></div>";
+      "<span>交通 ¥" + ((s.transport_cost || 0) + (s.intercity_cost || 0)) + "</span></div>" +
+      '<span class="cost-go">去费用页 →</span></button>';
   }
 
   /* ---------------- 地图 ---------------- */
@@ -1036,9 +1138,9 @@
   }
 
   function setTransport(mode) {
-    if (!S.tripId || !hasPlan()) { return; }
+    if (!S.tripId || !hasPlan()) { return Promise.resolve(); }
     pushHist();
-    api("/api/trips/" + S.tripId, {
+    return api("/api/trips/" + S.tripId, {
       method: "PATCH",
       body: { plan: cleanPlan(S.plan), transport: mode }
     }).then(function (r) {
@@ -1056,13 +1158,119 @@
   /* 改某一天的方式：和整趟一样就退回「继承」，否则记成本天覆盖 */
   function setDayMode(dayIdx, mode) {
     var day = dayOf(dayIdx);
-    if (!day) { return; }
-    var inherit = mode === tripMode();
-    edit(function () {
-      day.transportation = inherit ? "" : mode;
+    if (!day) { return Promise.resolve(); }
+    var m = (mode || "").trim();
+    var inherit = !m || m === tripMode();
+    var p = edit(function () {
+      day.transportation = inherit ? "" : m;
     }, true);
     toast(inherit ? "D" + dayIdx + " 回到跟随整趟"
-                  : "D" + dayIdx + " 单独用「" + mode + "」，其它天不动");
+                  : "D" + dayIdx + " 单独用「" + m + "」，其它天不动");
+    return p || Promise.resolve();
+  }
+
+  /* 改某一段（景点之间）的方式：和当天一样就清掉覆盖，否则写 transit_manual */
+  function setLegMode(dayIdx, seq, modeOrEmpty) {
+    var day = dayOf(dayIdx);
+    var row = rowAt(dayIdx, seq);
+    if (!day || !row || row.k !== "a") { return Promise.resolve(); }
+    var m = (modeOrEmpty || "").trim();
+    if (m && LOCAL_MODES.indexOf(m) < 0) { return Promise.resolve(); }
+    var inherit = !m || m === dayMode(day);
+    var p = edit(function () {
+      if (inherit) { delete row.it.transit_manual; }
+      else { row.it.transit_manual = m; }
+    }, true);
+    toast(inherit ? "D" + dayIdx + "「" + (row.it.name || "") + "」这段回到跟随当天（" + dayMode(day) + "）"
+                  : "D" + dayIdx + "「" + (row.it.name || "") + "」这段单独用「" + m + "」");
+    return p || Promise.resolve();
+  }
+
+  /* 改酒店往返段（两段共用一个值）：和当天一样就清掉覆盖 */
+  function setHotelLegMode(dayIdx, modeOrEmpty) {
+    var day = dayOf(dayIdx);
+    if (!day) { return Promise.resolve(); }
+    var m = (modeOrEmpty || "").trim();
+    if (m && LOCAL_MODES.indexOf(m) < 0) { return Promise.resolve(); }
+    var inherit = !m || m === dayMode(day);
+    var p = edit(function () {
+      if (inherit) { delete day.hotel_mode; }
+      else { day.hotel_mode = m; }
+    }, true);
+    toast(inherit ? "D" + dayIdx + " 住宿往返段回到跟随当天（" + dayMode(day) + "）"
+                  : "D" + dayIdx + " 住宿往返段单独用「" + m + "」");
+    return p || Promise.resolve();
+  }
+
+  function deleteBooking(id) {
+    var target = bookingOf(id);
+    if (!target) { return Promise.resolve(); }
+    var kind = target.kind;
+    var p = edit(function () {
+      var list = bookingsOf();
+      var at = list.findIndex(function (x) { return x.id === id; });
+      if (at >= 0) { list.splice(at, 1); }
+      // 删掉某类最后一段时把 travel 镜像也清掉，否则服务端 ensure 会从旧镜像把它重建回来
+      if (kind === "in" || kind === "out") {
+        var still = list.some(function (x) { return x.kind === kind && x.status !== "cancelled"; });
+        if (!still && S.plan.travel) { delete S.plan.travel[kind]; }
+      }
+    }, true);
+    toast("这段交通已删除");
+    return p || Promise.resolve();
+  }
+
+  /* ---------------- 顺路排序（B10） ----------------
+     只重排未锁定景点；锁定项与三餐/备注留在原槽位；阈值与计时由服务端处理。 */
+  function sortDay(dayIdx) {
+    var day = dayOf(dayIdx);
+    if (!day || !S.tripId || S.sortingDay) { return; }
+    var movable = (day.attractions || []).filter(function (a) {
+      return !a.skipped && !a.order_locked && a.lng != null && a.lat != null;
+    });
+    if (movable.length < 2) {
+      toast("至少需要 2 个未锁定的景点才需要排序");
+      return;
+    }
+    pushHist();
+    S.sortingDay = dayIdx;
+    api("/api/trips/" + S.tripId + "/sort-day", { method: "POST", body: { day: dayIdx } })
+      .then(function (r) {
+        S.sortingDay = null;
+        if (r.changed) {
+          S.plan = r.plan;
+          S.plan.__tripId = S.tripId;
+          S.sel = null;
+          S.change = null;
+          S.lastSaved = hmNow();
+          setSaveState("已保存 " + S.lastSaved);
+          renderAll();
+          toast("已按顺路重排：直线距离少约 " + r.saved_km + " km；时刻与通勤已按真实路网重算");
+        } else {
+          if (S.hist.length) { S.hist.pop(); }
+          renderTop();
+          toast("顺序已经比较顺路，没有调整");
+        }
+      })
+      .catch(function (e) {
+        S.sortingDay = null;
+        if (S.hist.length) { S.hist.pop(); }
+        renderTop();
+        toast("排序失败：" + e.message);
+      });
+  }
+
+  function toggleLock(dayIdx, seq) {
+    var row = rowAt(dayIdx, seq);
+    if (!row || row.k !== "a") { return; }
+    var locked = !row.it.order_locked;
+    edit(function () {
+      var cur = rowAt(dayIdx, seq);
+      if (!cur || cur.k !== "a") { return; }
+      if (locked) { cur.it.order_locked = true; }
+      else { delete cur.it.order_locked; }
+    }, true);
+    toast(locked ? "已锁定顺序，顺路排序不会移动它" : "已解锁顺序");
   }
 
   /* ---------------- 选中态 ---------------- */
@@ -1442,28 +1650,48 @@
   }
 
   function edit(fn, immediate) {
-    if (!S.plan) { return; }
+    if (!S.plan) { return Promise.resolve(); }
     pushHist();
     fn();
     S.change = null;
+    S.dirtyMain = true;
     renderAll();
     setSaveState("未保存");
     clearTimeout(S.saveTimer);
     // 调动顺序要立刻落库：等服务端重算完把时刻贴回来，别让用户以为「拖了没反应」
-    if (immediate) { saveNow(); } else { S.saveTimer = setTimeout(saveNow, 700); }
+    if (immediate) { return saveNow(); }
+    S.saveTimer = setTimeout(function () { saveNow(); }, 700);
+    return Promise.resolve();
   }
 
   function saveNow() {
     if (!S.tripId || !S.plan) { return Promise.resolve(); }
     if (S.saving) { S.pendingSave = true; return S.savePromise || Promise.resolve(); }
     S.saving = true;
+    S.dirtyMain = false;
     setSaveState("保存中…");
     S.savePromise = api("/api/trips/" + S.tripId, { method: "PATCH", body: { plan: cleanPlan(S.plan) } })
       .then(function (r) {
+        // 整份 PATCH 的回包可能比本地正在编辑的 section 旧：保留未保存的那一块
+        var keepCostsFlag = S.sectionDirty.costs;
+        var keepLists = S.sectionDirty.lists ? clone(S.plan.lists || {}) : null;
+        var keepCosts = keepCostsFlag ? clone(S.plan.costs || { items: [] }) : null;
+        var keepBudget = keepCostsFlag ? clone((S.plan.summary || {}).budget) : undefined;
         S.plan = r.plan;
         S.plan.__tripId = S.tripId;
+        if (keepCosts) { S.plan.costs = keepCosts; }
+        if (keepLists) { S.plan.lists = keepLists; }
+        if (keepCostsFlag) {
+          S.plan.summary = S.plan.summary || {};
+          if (keepBudget === undefined) { delete S.plan.summary.budget; }
+          else { S.plan.summary.budget = keepBudget; }
+        }
         S.lastSaved = hmNow();
-        setSaveState("已保存 " + S.lastSaved);
+        if (S.dirtyMain || S.sectionDirty.costs || S.sectionDirty.lists) {
+          setSaveState("未保存");
+        } else {
+          setSaveState("已保存 " + S.lastSaved);
+        }
         if (r.change) {
           var d = r.diff || {};
           S.change = { items: r.change, message: d.message, skipped: d.skipped || [], at: Date.now() };
@@ -1474,6 +1702,7 @@
         renderAll();
       })
       .catch(function (e) {
+        S.dirtyMain = true;
         setSaveState("保存失败");
         toast("保存失败：" + e.message);
       })
@@ -1485,21 +1714,136 @@
     return S.savePromise;
   }
 
+  /* ---------------- 分 section 保存（费用 / 清单） ---------------- */
+  function sectionUrl(section) {
+    return "/api/trips/" + S.tripId + (section === "costs" ? "/costs" : "/lists");
+  }
+
+  function sectionBody(section) {
+    if (section === "costs") {
+      var items = ((S.plan.costs || {}).items || []);
+      var budget = (S.plan.summary || {}).budget;
+      return { costs: { items: clone(items) }, budget: (budget === undefined || budget === "") ? null : budget };
+    }
+    var l = S.plan.lists || {};
+    return { lists: { packing: clone(l.packing || []), todo: clone(l.todo || []),
+                      bags: clone(l.bags || []) } };
+  }
+
+  function editSection(section, fn, opts) {
+    if (!S.plan || !S.tripId) { return Promise.resolve(); }
+    if (section !== "costs" && section !== "lists") { return Promise.resolve(); }
+    pushHist();
+    if (typeof fn === "function") { fn(S.plan); }
+    S.change = null;
+    S.sectionDirty[section] = true;
+    renderAll();
+    setSaveState("未保存");
+    clearTimeout(S.sectionTimer);
+    opts = opts || {};
+    if (opts.immediate) { return queueSectionSave(section); }
+    S.sectionTimer = setTimeout(function () {
+      ["costs", "lists"].forEach(function (sec) {
+        if (S.sectionDirty[sec]) { queueSectionSave(sec); }
+      });
+    }, 400);
+    return Promise.resolve();
+  }
+
+  function queueSectionSave(section) {
+    if (S.sectionQueue.indexOf(section) < 0) { S.sectionQueue.push(section); }
+    if (S.sectionBusy) { return S.sectionPromise || Promise.resolve(); }
+    S.sectionBusy = true;
+    S.sectionPromise = drainSectionQueue();
+    return S.sectionPromise;
+  }
+
+  function drainSectionQueue() {
+    if (!S.sectionQueue.length) { S.sectionBusy = false; return Promise.resolve(); }
+    var wait = (S.saving && S.savePromise) ? S.savePromise : Promise.resolve();
+    return wait.then(function () {
+      if (!S.sectionQueue.length) { S.sectionBusy = false; return; }
+      var sec = S.sectionQueue.shift();
+      var body = sectionBody(sec);
+      S.sectionDirty[sec] = false;
+      setSaveState("保存中…");
+      return api(sectionUrl(sec), { method: "PATCH", body: body })
+        .then(function (r) {
+          if (sec === "costs") {
+            if (!S.sectionDirty.costs) {
+              if (r.plan && r.plan.costs) { S.plan.costs = r.plan.costs; }
+              if (r.plan && r.plan.summary) { S.plan.summary = r.plan.summary; }
+              if (r.plan && r.plan.bookings) { S.plan.bookings = r.plan.bookings; }
+            }
+          } else if (sec === "lists") {
+            if (!S.sectionDirty.lists && r.plan && r.plan.lists) { S.plan.lists = r.plan.lists; }
+          }
+          S.lastSaved = hmNow();
+          if (!S.sectionDirty.costs && !S.sectionDirty.lists && !S.dirtyMain && !S.saving) {
+            setSaveState("已保存 " + S.lastSaved);
+          }
+          renderAll();
+          return drainSectionQueue();
+        })
+        .catch(function (e) {
+          S.sectionDirty[sec] = true;
+          setSaveState("保存失败");
+          toast("保存失败：" + e.message);
+          renderAll();
+        });
+    });
+  }
+
   function flushSave() {
     clearTimeout(S.saveTimer);
-    if (S.saving && S.savePromise) { return S.savePromise; }
-    if ($("save-state").textContent.indexOf("未保存") < 0) { return Promise.resolve(); }
-    return saveNow();
+    clearTimeout(S.sectionTimer);
+    var secs = ["costs", "lists"].filter(function (s) { return S.sectionDirty[s]; });
+    if (!secs.length && !S.sectionQueue.length && !S.sectionBusy && !S.dirtyMain && !S.saving) {
+      return Promise.resolve();
+    }
+    secs.forEach(function (sec) {
+      if (S.sectionQueue.indexOf(sec) < 0) { S.sectionQueue.push(sec); }
+    });
+    if (S.sectionQueue.length && !S.sectionBusy) {
+      S.sectionBusy = true;
+      S.sectionPromise = drainSectionQueue();
+    }
+    var secJob = S.sectionPromise || Promise.resolve();
+    return secJob.then(function () {
+      if (S.dirtyMain && !S.saving) { return saveNow(); }
+      if (S.saving && S.savePromise) { return S.savePromise; }
+    });
   }
 
   function undo() {
     if (!S.hist.length) { toast("没有可撤销的改动"); return; }
-    S.plan = S.hist.pop();
-    S.plan.__tripId = S.tripId;
+    var cur = S.plan;
+    var prev = S.hist.pop();
+    prev.__tripId = S.tripId;
+    var changed = {
+      costs: JSON.stringify(prev.costs || {}) !== JSON.stringify(cur.costs || {}),
+      budget: JSON.stringify((prev.summary || {}).budget) !== JSON.stringify((cur.summary || {}).budget),
+      lists: JSON.stringify(prev.lists || {}) !== JSON.stringify(cur.lists || {}),
+      main: JSON.stringify([prev.days, prev.bookings, prev.local_transport, prev.travel, prev.hotel]) !==
+            JSON.stringify([cur.days, cur.bookings, cur.local_transport, cur.travel, cur.hotel])
+    };
+    S.plan = prev;
     S.change = null;
     S.sel = null;
+    if (changed.costs || changed.budget) { S.sectionDirty.costs = true; }
+    if (changed.lists) { S.sectionDirty.lists = true; }
+    if (changed.main) { S.dirtyMain = true; }
     renderAll();
-    saveNow();
+    var any = changed.costs || changed.budget || changed.lists || changed.main;
+    if (!any) {
+      setSaveState(S.lastSaved ? "已保存 " + S.lastSaved : "");
+    } else {
+      setSaveState("未保存");
+      var chain = Promise.resolve();
+      if (S.sectionDirty.costs) { chain = chain.then(function () { return queueSectionSave("costs"); }); }
+      if (S.sectionDirty.lists) { chain = chain.then(function () { return queueSectionSave("lists"); }); }
+      if (changed.main) { chain = chain.then(function () { return saveNow(); }); }
+    }
     toast("已撤销上一步");
   }
 
@@ -1869,6 +2213,11 @@
           return '<button type="button" data-v="' + m + '"' +
             (m === (b.mode || "高铁") ? ' class="on"' : "") + ">" + m + "</button>";
         }).join("") + "</div></label>" +
+      '<label class="bk-field wide"><span>所属天</span><select id="bk-day">' +
+        ((S.plan && S.plan.days) || []).map(function (d) {
+          return '<option value="' + d.index + '"' + (d.index === b.day ? " selected" : "") + ">D" +
+            d.index + (d.date ? " · " + escapeHtml(d.date) : "") + "</option>";
+        }).join("") + "</select></label>" +
       field("航班 / 车次", "bk-code", b.code, { ph: "G1609" }) +
       field("座位", "bk-seat", b.seat, { ph: "08车12A" }) +
       field("出发地", "bk-from", b.from, { ph: "广州南" }) +
@@ -1953,7 +2302,7 @@
 
     mask.querySelector("#bk-save").addEventListener("click", function () {
       var f = readForm(mask, ["bk-code", "bk-seat", "bk-from", "bk-to", "bk-ddate", "bk-dtime",
-        "bk-adate", "bk-atime", "bk-price", "bk-confirm", "bk-url", "bk-travelers"]);
+        "bk-adate", "bk-atime", "bk-price", "bk-confirm", "bk-url", "bk-travelers", "bk-day"]);
       var dep = f["bk-dtime"], arr = f["bk-atime"], dd = f["bk-ddate"], ad = f["bk-adate"];
       if (dep && arr && (ad && dd ? (ad + " " + arr) : arr) <= (ad && dd ? (dd + " " + dep) : dep)) {
         toast("到达时间要晚于出发时间");
@@ -1976,6 +2325,8 @@
         cur.type = bookingType(state.mode);
         cur.code = f["bk-code"]; cur.seat = f["bk-seat"];
         cur.from = f["bk-from"]; cur.to = f["bk-to"];
+        var dayNum = parseInt(f["bk-day"], 10);
+        if (!isNaN(dayNum)) { cur.day = dayNum; }
         cur.depart_date = dd; cur.depart = dep;
         cur.arrive_date = ad; cur.arrive = arr;
         cur.price = Math.max(0, Math.round(Number(f["bk-price"]) || 0));
@@ -1988,17 +2339,6 @@
       mask.remove();
       toast(state.status === "confirmed" ? "已记为「已确认」" : "这趟交通已更新");
     });
-  }
-
-  /* 把这一段拖到别的天：卡片跟着走，重算的约束也跟着走 */
-  function moveBooking(id, dayIdx) {
-    var b = bookingOf(id);
-    if (!b || b.day === dayIdx) { return; }
-    edit(function () {
-      var cur = bookingOf(id);
-      if (cur) { cur.day = dayIdx; }
-    }, true);
-    toast("这段交通已放到 D" + dayIdx);
   }
 
   /* 在地图上只看这一段：车站到当天首站（返程反过来） */
@@ -2303,8 +2643,6 @@
       if (S.multi.on) { return; }
       var head = e.target.closest(".day-h");
       if (head) { grab(e, "day", { from: +head.dataset.dayhead }, head.closest(".day")); return; }
-      var bk = e.target.closest("[data-bk]");
-      if (bk) { grab(e, "booking", { id: bk.dataset.bk }, bk); return; }
       var row = e.target.closest("[data-seq]");
       if (row) { grab(e, "row", { d: +row.dataset.day, seq: +row.dataset.seq }, row); }
     });
@@ -2362,12 +2700,6 @@
       setTimeout(function () { S.justDragged = false; }, 90);
       var under = document.elementFromPoint(e.clientX, e.clientY);
       if (!under) { return; }
-
-      if (p.kind === "booking") {
-        var tc = under.closest(".day");
-        if (tc) { moveBooking(p.payload.id, +tc.dataset.day); }
-        return;
-      }
 
       if (p.kind === "day") {
         var t = under.closest(".day");
@@ -2446,6 +2778,7 @@
     var pos = dayPos(idx);
     var items = [
       { label: "这天有 " + (d.attractions || []).length + " 个点" },
+      { label: "顺路排序（按直线距离）", act: "sort" },
       { label: "在后面加一天", act: "add" },
       { label: "上移一天", act: "up" },
       { label: "下移一天", act: "down" },
@@ -2454,6 +2787,7 @@
     ];
     menu(anchor, items, function (i) {
       var it = items[i];
+      if (it.act === "sort") { sortDay(idx); return; }
       if (it.act === "add") { addDay(idx); return; }
       if (it.act === "up" && pos > 0) { moveDay(idx, days[pos - 1].index); return; }
       if (it.act === "down" && pos < days.length - 1) { moveDay(idx, days[pos + 1].index); return; }
@@ -2475,6 +2809,9 @@
       { label: "上移", act: "up", off: seq === 0 },
       { label: "下移", act: "down", off: seq >= total - 1 }
     ];
+    if (row.k === "a") {
+      items.push({ label: row.it.order_locked ? "解锁顺序" : "锁定顺序", act: "lock" });
+    }
     if (row.k === "n") {
       items.push({ label: "编辑备注", act: "edit" });
       items.push({ label: "删除备注", act: "del", danger: true });
@@ -2493,59 +2830,13 @@
       var it = items[i];
       if (it.act === "up") { nudgeRow(dayIdx, seq, -1); return; }
       if (it.act === "down") { nudgeRow(dayIdx, seq, 1); return; }
+      if (it.act === "lock") { toggleLock(dayIdx, seq); return; }
       if (it.act === "info") { openRowDetail(dayIdx, seq); return; }
       if (it.act === "swap") { openMealSwap(dayIdx, seq); return; }
       if (it.act === "focus") { focusRow(dayIdx, seq); return; }
       if (it.act === "edit") { editNoteRow(dayIdx, seq); return; }
       if (it.act === "day") { moveRow(dayIdx, seq, it.to, 999); return; }
       if (it.act === "del") { delRow(dayIdx, seq); }
-    });
-  }
-
-  /* 点那截通勤，只改这一段的出行方式；不点就跟着当天的默认走 */
-  function legMenu(anchor, dayIdx, seq) {
-    var day = dayOf(dayIdx);
-    var row = rowAt(dayIdx, seq);
-    if (!day || !row || row.k !== "a") { return; }
-    var cur = legMode(row.it, day);
-    var ownDay = !!(day.transportation || "").trim();
-    var items = LOCAL_MODES.map(function (m) {
-      return { label: m + (cur === m ? "  ✓" : ""), act: "set", mode: m };
-    });
-    items.push({ sep: true });
-    items.push({
-      label: ownDay ? "跟随 D" + day.index + "（" + dayMode(day) + "）"
-                    : "跟随整趟（" + tripMode() + "）",
-      act: "clear"
-    });
-    menu(anchor, items, function (i) {
-      var it = items[i];
-      if (it.sep || !it.act) { return; }
-      edit(function () {
-        if (it.act === "set") { row.it.transit_manual = it.mode; }
-        else { delete row.it.transit_manual; }
-      }, true);
-    });
-  }
-
-  /* 酒店往返段的方式：一天一个值，两段共用（早上出门和晚上回酒店通常一样） */
-  function hotelLegMenu(anchor, dayIdx) {
-    var day = dayOf(dayIdx);
-    if (!day || !day.hotel_leg) { return; }
-    var own = (day.hotel_mode || "").trim();
-    var cur = own || dayMode(day);
-    var items = LOCAL_MODES.map(function (m) {
-      return { label: m + (cur === m ? "  ✓" : ""), act: "set", mode: m };
-    });
-    items.push({ sep: true });
-    items.push({ label: "跟随当天（" + dayMode(day) + "）", act: "clear" });
-    menu(anchor, items, function (i) {
-      var it = items[i];
-      if (it.sep || !it.act) { return; }
-      edit(function () {
-        if (it.act === "set") { day.hotel_mode = it.mode; }
-        else { delete day.hotel_mode; }
-      }, true);
     });
   }
 
@@ -3288,6 +3579,17 @@
     if (on) { scrollThread(); }
   }
 
+  /* B9：从交通页入口直接展开对话并聚焦输入框，不切走当前页面 */
+  function openChatImport() {
+    showThread(true);
+    var el = $("pill-input");
+    if (el) {
+      el.placeholder = "粘贴 12306 / 机票确认短信或邮件文字，我帮你填成城际段";
+      el.focus();
+    }
+    setStatus("粘贴确认短信 / 邮件文字后发送，我会先复述字段再请你确认");
+  }
+
   function addMsg(role, text) {
     var el = document.createElement("div");
     el.className = "msg " + role;
@@ -3398,12 +3700,16 @@
       bot.innerHTML = mdToHtml(result.reply);
     }
     if (result.trip) {
-      var c = result.trip.change && result.trip.change.counts || {};
-      var total = (c.added || 0) + (c.removed || 0) + (c.moved || 0) + (c.retimed || 0);
-      if (result.trip.created) {
-        setStatus("行程已生成，可以直接改");
+      if (result.trip.section) {
+        setStatus(result.trip.message || "已更新");
       } else {
-        setStatus(total ? "改好了：" + total + " 处变动，已在左边标出" : "已更新行程");
+        var c = result.trip.change && result.trip.change.counts || {};
+        var total = (c.added || 0) + (c.removed || 0) + (c.moved || 0) + (c.retimed || 0);
+        if (result.trip.created) {
+          setStatus("行程已生成，可以直接改");
+        } else {
+          setStatus(total ? "改好了：" + total + " 处变动，已在左边标出" : "已更新行程");
+        }
       }
     } else {
       setStatus("回复完成");
@@ -3428,12 +3734,19 @@
     S.tripId = t.id;
     S.plan = t.plan || {};
     S.plan.__tripId = t.id;
-    S.change = t.change ? { items: t.change, message: t.message, skipped: t.skipped || [], at: Date.now() } : null;
-    S.lastSaved = String(t.saved_at || "").slice(11, 16) || hmNow();
-    setSaveState("已保存 " + S.lastSaved);
+    if (t.section) {
+      // 跨页改动（交通 / 费用 / 清单）：只更新状态栏提示，不报「改了几处」
+      S.change = { items: t.change, message: t.message || "", at: Date.now() };
+      S.lastSaved = String(t.saved_at || "").slice(11, 16) || hmNow();
+      setSaveState("已保存 " + S.lastSaved);
+    } else {
+      S.change = t.change ? { items: t.change, message: t.message, skipped: t.skipped || [], at: Date.now() } : null;
+      S.lastSaved = String(t.saved_at || "").slice(11, 16) || hmNow();
+      setSaveState("已保存 " + S.lastSaved);
+      S.sel = null;
+      S.resetScroll = true;
+    }
     S.hist = S.hist.slice(-20);
-    S.sel = null;
-    S.resetScroll = true;
     renderAll(true);
     if (S.poolCity !== S.plan.destination || !S.pool.length) { loadPool(); }
   }
@@ -3596,18 +3909,22 @@
         return;
       }
 
-      var hlegBtn = e.target.closest("[data-hleg]");
+      var hlegBtn = e.target.closest("[data-jumphleg]");
       if (hlegBtn) {
-        hotelLegMenu(hlegBtn, +hlegBtn.dataset.hleg.split(":")[0]);
+        var hb = hlegBtn.dataset.jumphleg.split(":");
+        jumpTransport({ type: "hotel", day: +hb[0], which: hb[1] });
         return;
       }
 
-      var legBtn = e.target.closest("[data-leg]");
+      var legBtn = e.target.closest("[data-jumpleg]");
       if (legBtn) {
-        var lb = legBtn.dataset.leg.split(":");
-        legMenu(legBtn, +lb[0], +lb[1]);
+        var lb = legBtn.dataset.jumpleg.split(":");
+        jumpTransport({ type: "leg", day: +lb[0], seq: +lb[1] });
         return;
       }
+
+      var gotoEl = e.target.closest("[data-goto]");
+      if (gotoEl) { handleGoto(gotoEl); return; }
 
       var infoBtn = e.target.closest("[data-info]");
       if (infoBtn) {
@@ -3644,25 +3961,11 @@
         return;
       }
 
-      var modeBtn = e.target.closest(".mb-seg button[data-mode]");
-      if (modeBtn) {
-        var mbox = modeBtn.closest("[data-tripmode],[data-daymode]");
-        if (mbox && mbox.hasAttribute("data-tripmode")) {
-          if (modeBtn.dataset.mode !== tripMode()) { setTransport(modeBtn.dataset.mode); }
-        } else if (mbox) {
-          setDayMode(+mbox.dataset.daymode, modeBtn.dataset.mode);
-        }
-        return;
-      }
-
       var mapBk = e.target.closest("[data-mapbk]");
       if (mapBk) { focusBooking(mapBk.dataset.mapbk); return; }
 
-      var bkCard = e.target.closest("[data-bk]");
-      if (bkCard) { openBookingSheet(bkCard.dataset.bk); return; }
-
-      var newBk = e.target.closest("[data-newbk]");
-      if (newBk) { newBooking(newBk.dataset.newbk); return; }
+      var bkCard = e.target.closest("[data-jumpbk]");
+      if (bkCard) { jumpTransport({ type: "booking", id: bkCard.dataset.jumpbk }); return; }
 
       var editBtn = e.target.closest("[data-edit]");
       if (editBtn) {
@@ -3936,8 +4239,68 @@
       });
     });
 
+    $("cost-bar").addEventListener("click", function (e) {
+      var g = e.target.closest("[data-goto]");
+      if (g) { handleGoto(g); }
+    });
+
+    $("top-tabs").addEventListener("click", function (e) {
+      var b = e.target.closest(".tt-tab");
+      if (b) { gotoTab(b.dataset.tab); }
+    });
+    window.addEventListener("hashchange", function () {
+      var p = pageFromHash();
+      if (p === S.page) { return; }
+      S.page = p;
+      applyPageShell();
+      renderAll();
+      if (p === "plan" && S.map) {
+        setTimeout(function () { S.map.invalidateSize(); }, 60);
+      }
+    });
+
     initDrag();
   }
+
+  /* ---------------- 对外桥：三个页面模块通过它读写工作台 ---------------- */
+  window.ZX = {
+    S: S,
+    esc: escapeHtml,
+    money: money,
+    toast: toast,
+    api: api,
+    hmNow: hmNow,
+    edit: edit,
+    editSection: editSection,
+    flushSave: flushSave,
+    undo: undo,
+    pushHist: pushHist,
+    renderAll: renderAll,
+    gotoTab: gotoTab,
+    handleGoto: handleGoto,
+    jumpTransport: jumpTransport,
+    openChatImport: openChatImport,
+    setSaveState: setSaveState,
+    setStatus: setStatus,
+    bookingsOf: bookingsOf,
+    bookingOf: bookingOf,
+    openBookingSheet: openBookingSheet,
+    newBooking: newBooking,
+    deleteBooking: deleteBooking,
+    setTransport: setTransport,
+    setDayMode: setDayMode,
+    setLegMode: setLegMode,
+    setHotelLegMode: setHotelLegMode,
+    tripMode: tripMode,
+    dayMode: dayMode,
+    legMode: legMode,
+    dayRows: dayRows,
+    rowAt: rowAt,
+    dayOf: dayOf,
+    LOCAL_MODES: LOCAL_MODES,
+    BK_STATUS: BK_STATUS,
+    PILL_HINT: PILL_HINT
+  };
 
   /* ---------------- 启动 ---------------- */
   initAuth();

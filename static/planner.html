@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 <link rel="stylesheet" href="/static/planner.css">
+<link rel="stylesheet" href="/static/pages.css">
+<link rel="stylesheet" href="/static/page-lists.css">
 </head>
 <body>
 
@@ -43,6 +45,12 @@
       <b id="trip-title">还没有行程</b>
       <span id="trip-sub">在下面说一句，我来排</span>
     </div>
+    <nav class="top-tabs" id="top-tabs" role="tablist" aria-label="工作区">
+      <button class="tt-tab on" role="tab" data-tab="plan" aria-selected="true" aria-controls="tab-plan">行程</button>
+      <button class="tt-tab" role="tab" data-tab="transport" aria-selected="false" aria-controls="tab-transport">交通</button>
+      <button class="tt-tab" role="tab" data-tab="costs" aria-selected="false" aria-controls="tab-costs">费用</button>
+      <button class="tt-tab" role="tab" data-tab="lists" aria-selected="false" aria-controls="tab-lists">清单</button>
+    </nav>
     <div class="tb-actions">
       <span class="save-state" id="save-state"></span>
       <button class="tb-btn" id="btn-undo" title="撤销上一步（Ctrl+Z）" disabled>撤销</button>
@@ -57,6 +65,7 @@
     </div>
   </header>
 
+  <div class="page-plan" id="tab-plan">
   <div class="stage" id="stage">
     <div class="map" id="map"></div>
     <div class="poi-cats" id="poi-cats"></div>
@@ -153,6 +162,17 @@
       </div>
     </div>
   </div>
+  </div>
+
+  <main class="page" id="page-transport" hidden>
+    <div class="page-in" id="tab-transport" role="tabpanel" aria-label="交通"></div>
+  </main>
+  <main class="page" id="page-costs" hidden>
+    <div class="page-in" id="tab-costs" role="tabpanel" aria-label="费用"></div>
+  </main>
+  <main class="page" id="page-lists" hidden>
+    <div class="page-in" id="tab-lists" role="tabpanel" aria-label="清单"></div>
+  </main>
 
   <div class="mtabs" id="mtabs">
     <button class="on" data-panel="days">行程</button>
@@ -194,5 +214,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="/static/planner.js"></script>
+<script src="/static/page-transport.js"></script>
+<script src="/static/page-costs.js"></script>
+<script src="/static/page-lists.js"></script>
 </body>
 </html>
