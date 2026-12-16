@@ -643,6 +643,64 @@ Alpha 冲刺补的就是这一段。八个功能，一条主线：**把行程变
 
 ---
 
+### 4.14 Beta 冲刺：四页工作台
+
+Beta 的主线是**把单页工作台拆成类 Trek 的四页顶栏（行程 / 交通 / 费用 / 清单），并让智能体能跨页操作**。前端仍是原生 JS + 零第三方依赖，原有 `#panel-days / #panel-places / #pill-dock` 等 DOM 契约原样保留（AC-91 继续通过）。
+
+**四页与路由**
+
+- 顶栏居中页签：`行程 (data-tab=plan)`、`交通 (transport)`、`费用 (costs)`、`清单 (lists)`，激活态深色胶囊；`role=tablist/tab` + `aria-selected`。
+- hash 路由 `#plan / #transport / #costs / #lists`：刷新保留页签，浏览器后退回上一页；空 hash 规范化为 `#plan`；切换不重建地图，回行程页时 `invalidateSize()`。
+- 新页面模块 `static/page-transport.js` / `page-costs.js` / `page-lists.js` 注册到 `window.ZXPages`，只通过 `window.ZX` 桥读写状态；底部对话胶囊四页常驻，占位文案随页变化；无行程时三页显示空态卡 + 「去排行程」。
+- 移动端（≤900px）顶栏改两行：第一行历史 / logo / 标题 / 主题，第二行横向滚动四页签。
+
+**交通页（大小交通唯一编辑入口）**
+
+- 行程页交通只读化：删除原五格分段控件、行内给通勤段/酒店段/大交通卡/预算条全部改为只读展示，点击跳到交通页对应位置并高亮 2 秒（`.zx-flash`）；住宿仍可编辑。
+- 城际：`plan.bookings` 按天排序卡片，支持新增（去程 / 返程 / 城际段）/ 编辑（含所属天、状态、多段、旅客、附件、确认号）/ 删除（二次确认）。
+- 市内三层继承写在同页：整趟默认 → 当天方式（跟随整趟 / 五模式）→ 单段下拉（跟随当天 / 五模式）+ 酒店往返段（`day.hotel_mode`）；路段表标「路线 / 估」，保存期间禁用控件防连点。
+- **预订 ↔ 费用联动（B7）**：有票价的城际卡显示「记为实际支出 ¥X」，一键在费用簿追加一笔 `category=交通`、带 `booking_id` 的账；记账后变「已记支出 ¥X（来自预订）→ 去费用页看」（金额不同时附票价小字，不自动改账）；同一预订只挂 1 笔、删预订只解绑不删账、删账后按钮恢复。
+- **确认信息直填（B9）**：页头「从确认短信导入」展开对话并聚焦胶囊（不切页）；用户粘贴 12306 / 机票确认文字，模型先复述「已识别 / 缺失字段」并询问确认，确认后才调 `transport.edit(save_booking)`；只填原文出现的字段，不编车次/价格；住宿确认单引导去住宿表单手填；无模型 Key 时按钮提示手动添加。
+
+**费用页**
+
+- 四张卡：总预算（行内 ✎ 修改 / 清空）、预计花费（含城际票价）、已记录（笔数 + 含外币折算提示）、剩余预算（预算 − 已记录）；两条进度条（预计 / 已记录），超 100% 变警示色并提示超出金额；无预算不画条。
+- 口径：`total_cost` 仍是四拆合计；新增 `summary.intercity_cost`（未取消 booking.price 之和）与 `summary.grand_total`；`budget_ok` 与体检 `OVER_BUDGET` 改用 `grand_total`。
+- 分类对照表（门票 / 住宿 / 餐饮 / 交通 / 购物 / 其他）：预计、实际、差额（预计 − 实际，负差额标红「超」），合计对齐；按天分组列表（D1…Dn + 未指定天），每组小计；行内编辑金额 / 分类 / 天 / 名称，删除二次确认；「来自预订」小标可点回交通页并高亮。
+- **多币种（B12）**：实际花费支持 11 种币种（CNY / USD / EUR / JPY / HKD / GBP / THB / SGD / KRW / MYR / AUD）。切外币自动调 `GET /api/fx` 取汇率（Frankfurter，缓存 12h），失败即展示手填且可照常入账；入账冻结 `rate`（1 外币 = X CNY）、`rate_source`（frankfurter / manual）、`rate_at`；之后汇率变动不改旧账；金额改动不动已冻结汇率，改汇率来源自动变手填；金额用 `round(amount×rate, 2)` 折算成人民币进入汇总、分类与按天小计。预算与预计保持人民币口径。
+- **导出 CSV（B8）**：`费用-{目的地}-{YYYYMMDD}.csv`，UTF-8 带 BOM，列：日期、天、分类、名称、原币金额、币种、汇率、折合人民币、备注、来源；纯前端生成。
+- 费用/清单写入全部走专用接口 `PATCH /api/trips/<id>/costs` / `/lists`，**不触发 `recalc.recompute`**（AC-113 断言前后时刻与总价不变）；撤销按差异选择整份 PATCH 或 section 接口。
+
+**清单页**
+
+- 两个子 tab（行李清单 / 行前待办）+ 各自进度；分类分组（行李：证件 / 衣物 / 电子 / 洗护 / 药品 / 其他；待办：预订 / 证件 / 交通 / 住宿 / 行程 / 其他），组头 `done/total`。
+- 条目：大点击区复选框、行内改名与数量、`[推荐]` 标（`auto` 且未改动）、负责人下拉（去重旅客 + 我 + 保留历史值）、删除；快速添加支持回车，同名去重并定位已有行；「清空已完成」只删当前 tab `done` 项（二次确认）。
+- **智能生成初稿**：`POST /lists/generate` 调纯函数 `lists.suggest` 按天数、天气（雨天 / 低温 / 高温 / 雪）、行程兴趣与场景标签、未订交通、无住宿、确认号等生成；`merge` 按文本去重并保留已有 `done / assignee`；重复生成不翻倍。场景下拉：海边 / 爬山 / 亲子 / 商务。
+- **导出（B8）**：打印（`@media print` 只打印当前 tab 检查清单，含 ☑/☐ 与进度）、下载 Markdown（`- [x] 条目（×n，负责人：我）`）、下载 CSV（分类、条目、数量、已备、负责人、备注、来源），UTF-8 带 BOM；**隐藏已备**开关隐藏 `done` 行并显示隐藏数，偏好存 `localStorage("zx-hide-done")`（进度仍按全部条目算）。
+- **模板库（B11）**：用户级 `list_templates` 表（唯一新增表，全带 `user_id` 条件）；页内「模板」菜单按当前 tab 列出本人模板（名称 + 项数 + 套用 / 删除），「把当前清单存为模板」（1–20 字，同名同 kind 覆盖，每用户上限 50）；套用按文本去重合并，已有条目勾选态 / 负责人不动；快照只保留 `text/cat/qty/weight_g(仅 packing)/note`，不存勾选态；模板不进分享页与攻略文件；对话支持「存成模板 / 套用 XX 模板」。
+- **箱包与重量（B11）**：仅行李清单显示。`plan.lists.bags`（名称 / 限重 g / 6 预设色，上限 8 个，重名拒绝）；条目 `bag_id` + `weight_g`（单件克重 0–50000 整数）；箱包条显示「未分箱 n 件 · x kg」+ 各箱包 chip（`已用/限重 kg`，超限变警示色并标「超 x kg」）+「＋ 箱包」行内表单；删箱包条目回未分箱且重量保留；重量 = `Σ weight_g × qty`（含已备）。
+
+**顺路排序（B10）**
+
+- 行程页天菜单「顺路排序（按直线距离）」、行菜单「锁定 / 解锁顺序」，锁定行显示小锁图标；少于 2 个未锁定可动景点不发请求。
+- 纯函数 `sortday.optimize_order`：以住处为起/终点锚点（无住宿按开放路径），球面直线距离下最近邻初始化 + 2-opt 翻转子段至不能再缩短；只重排未锁定、未 skipped 且带坐标的景点，锁定项 / 三餐 / 备注槽位不动；直线总距离减少 ≥0.2 km 才落库，否则返回 `changed:false` 且不改 `plan`。
+- 落库后仍由 `recalc.recompute` 重算真实通勤与时刻；可撤销；对话工具 `itinerary.sort_day` 同逻辑；不声称按实时路况、不保证全局最优、不调路网距离矩阵。
+
+**跨页对话链路**
+
+- 新增 4 个工具（共 15 个）：`transport.edit`、`costs.edit`、`lists.edit`、`itinerary.sort_day`，全部只读 `edit_token`、返回包装 / 完整 plan，**不直接写库**；持久化统一由 `server._apply_trip` 完成。
+- 卡片类型 `transport / costs / lists` 分别只归一化对应 section 后落库不重算，`itinerary` 仍走原重算 + diff 路径；前端 `applyTrip` 显示 section 提示（如「已记一笔：餐饮 ¥68」「已加入 13 项清单」「D2 单独用「打车」」）；`SYSTEM.md` 明确一轮只改一页、金额/汇率来自用户原话、记账不等于付款、清单不等于已订。
+- 无模型 Key 时四页、记账、清单生成 / 导出、模板 / 箱包、汇率取数 / 手填、顺路排序按钮全部可用，仅对话跨页操作与确认短信解析不可用。
+
+**参考 TREK 源码的取舍**
+
+对照本机 TREK 仓库实际源码（`TripPlannerPage.tsx` 的页签、`ListsContainer.tsx` / `PackingExportMenu.tsx`、`costsModel.ts` / `CostsPanel.tsx`、`BookingCostsSection.tsx`、`RouteCalculator.ts` 的 `optimizeRoute`、`packing.schema.ts` / `packingService.ts`、`README` 的 Booking import / AI assistant）：
+
+- 落地：Transports 独立成页 + 市内三层、Lists 双清单与打印 / 导出、Costs 分类对照 / 按天 / CSV、预订关联费用、确认信息先复核再落库、最近邻 + 2-opt 顺路排序（简化为直线距离）、清单模板 / 箱包重量、实际花费多币种与冻结汇率（Frankfurter）。
+- 未照搬：WebSocket 协作、权限矩阵、插件、多人分账 / 结算、收据 OCR、EML/PDF/PKPass 解析、Tours / Files / Journal 页签、PWA 离线；技术栈仍是 Python 标准库 + 原生 JS。
+- 未完成 / backlog（如实记录，不配「已实现」截图）：专家会诊实录页内展示迁移、公交 / 地铁真实班次与步行路网、重排挤点「先建议后执行」、多人协作与并发压测、前端回归脚本接入 CI、路网距离矩阵版顺路排序、共享模板 / 多用户分箱。
+
+
 ## 5 架构
 
 ### 5.1 分层图
@@ -772,6 +830,15 @@ SQLite（WAL，`busy_timeout=5000`），5 张表：
 | POST | `/api/trips/<id>/check` | 行程体检：规则评分 + 模型建议 |
 | GET | `/api/trips/<id>/ics` | 导出 `.ics`（本地浮动时间，可直接导入手机日历） |
 | POST | `/api/trips/<id>/share` | 生成只读分享链接 |
+| PATCH | `/api/trips/<id>/costs` | 费用：改 `costs.items` / 预算（`budget` 省略不改、`null` 清空），不触发重算 |
+| PATCH | `/api/trips/<id>/lists` | 清单：归一化 `packing / todo / bags` 落库，不触发重算 |
+| POST | `/api/trips/<id>/lists/generate` | 生成行李清单 / 行前待办初稿（`kind` / `tags` / `travelers`） |
+| POST | `/api/trips/<id>/sort-day` | 一天的顺路排序（最近邻 + 2-opt，返回 `changed / saved_km / before / after`） |
+| GET | `/api/list-templates?kind=packing` | 当前用户清单模板列表（可按 kind 过滤） |
+| POST | `/api/trips/<id>/lists/templates` | 把当前清单快照存为模板（同名同 kind 覆盖） |
+| DELETE | `/api/list-templates/<id>` | 删除本人模板（他人模板按 404） |
+| POST | `/api/trips/<id>/lists/apply-template` | 套用模板并合并去重 |
+| GET | `/api/fx?currency=USD` | 取汇率（1 外币 = X CNY；CNY 直接 1/fixed；Frankfurter 缓存 12h） |
 | GET | `/share/<token>` | 免登录只读攻略页（复用攻略模板） |
 | POST | `/api/compare` | 同一需求排「省钱 / 省时」两版并给出差异 |
 
@@ -824,7 +891,7 @@ SQLite（WAL，`busy_timeout=5000`），5 张表：
 
 ## 7 MCP 工具
 
-### 7.1 十个工具
+### 7.1 十五个工具
 
 | 工具 | 作用 | 数据源 |
 |---|---|---|
@@ -837,6 +904,11 @@ SQLite（WAL，`busy_timeout=5000`），5 张表：
 | `route.plan_route` | **城际**里程与耗时 | OSRM 真实路网 |
 | `itinerary.build_plan` | 从零排逐日行程（时间轴：到达 / 离开 / 每段通勤 + 三餐 + 酒店 + 四项预算 + 坐标） | POI + 酒店 + 天气 |
 | `itinerary.revise` | 在**现有行程**上增删换点：某天某时段换室内、删指定点位、按关键词补点；凭一次性 `edit_token` 只读自己那份行程 | 现有 plan + POI |
+| `itinerary.sort_day` | 一天的顺路排序：最近邻 + 2-opt，只重排未锁定景点，走既有重算 | 现有 plan 坐标 + `recalc` |
+| `transport.edit` | 市内三层 / 酒店往返段改方式；城际 booking 增改删（`set_mode / save_booking / delete_booking`） | 现有 plan + `recalc` |
+| `costs.edit` | 实际花费记一笔 / 改 / 删 / 改预算；外币自动取汇率（取不到报错让用户给，不猜） | 现有 plan + `fx` |
+| `lists.edit` | 清单生成 / 增删勾选 / 清空已完成 / 存套模板（`generate / add / check / uncheck / remove / clear_done / save_template / apply_template`） | 现有 plan + `list_templates` |
+| `hotel.quote` | 飞猪实时房价（需本机 flyai CLI，带日期与下单链接） | 飞猪 FlyAI |
 | `expert.convene` | 四位专家并行会诊，主智能体决定是否调用 | 上述数据 + 独立模型调用 |
 
 > `route.plan_route` 只算**城市到城市**。底层地名库是城市级的，传「西街」「洛阳桥」这类小地名会解析到外省同名点，给出上千公里的错误结果——schema 描述里已写死限制。
@@ -886,24 +958,22 @@ python tests/acceptance.py
 
 ### 8.3 最近一次运行
 
-2026-11-08，Windows / Python 3.13 / 阿里云百炼 `deepseek-v4.1-flash` / 高德 Key 已配：
+2026-12-16，Windows / Python 3.13 / 阿里云百炼 `deepseek-v4.1-flash` / 高德 Key 已配：
 
 ```
-通过 67 项，失败 0 项，跳过 1 项
+python tests/acceptance.py
+通过 159 项，失败 0 项，跳过 0 项
 全部通过 ✅
+
+python -m unittest discover -s tests -p "test_*.py"
+Ran 103 tests
+OK
 ```
 
-工具层 68 项全过，不受模型波动影响。新增的时间轴断言覆盖三件事：
-
-| 断言 | 防的是什么 |
-|---|---|
-| AC-40 | 每站都有到达 / 离开时刻，且相邻两站不撞时间 |
-| AC-41 | 点位之间真的算了通勤分钟数与公里数，不是直接排上去 |
-| AC-42 | 到达时间落在该点位的营业时段内（防「19:30 去博物馆」） |
-
-智能体层的三条（AC-26/27/28）依赖模型当轮的决策，偶发波动时会是 FAIL 而不是代码缺陷——重跑即可。
-
-唯一跳过的是 AC-11「雨天优先室内」——那几天的预报里没有降水概率 ≥60% 的日子，属于环境自然跳过，不是功能缺失。
+- 验收保留原 102 项并追加 Beta 基础 AC-100~AC-114（35 条）与扩展池 AC-115~AC-119（B10 5 + B11 9 + B12 8），工具数断言 11 → 14 → 15。
+- 单元测试 5 个文件：`test_costs.py` / `test_lists.py` / `test_transport.py` / `test_sort.py` / `test_fx.py`，全部离线（mock `net.get_json` / `db` 与 `route.leg_km`），不读写真实 `data/` 库。
+- 浏览器回归：`tests/ui_check.js` 在已登录页面控制台运行（或注入执行），本次运行 13/13 通过并自动把当前行程恢复原状。
+- 验收里 AC-119 的外币实时汇率若遇到汇率服务不可用会标 SKIP 而不是 FAIL（本次取到 USD→CNY 汇率，未跳过）。
 
 ### 8.4 性能实测
 
@@ -1080,7 +1150,7 @@ zhixing-travel-agent/
 ├─ server.py                 唯一入口：HTTP 服务 / 路由 / SSE / MCP 网关
 ├─ config.py                 配置，全部可用环境变量或 .env 覆盖
 ├─ SYSTEM.md                 Pi 系统提示（领域角色 + 诚实约束）
-├─ db.py                     SQLite：users/sessions/messages/tokens/memories
+├─ db.py                     SQLite：users/sessions/messages/tokens/memories/trips/shares/list_templates
 ├─ llm/__init__.py           早期规则理解层的模型封装（历史保留）
 ├─ agent/
 │  ├─ pi_bridge.py           Pi 子进程 / 会话池 / JSONL 收发 / abort
@@ -1105,6 +1175,13 @@ zhixing-travel-agent/
 │     ├─ route.py            城际路线（OSRM 真实路网）
 │     ├─ schedule.py         排程纯计算（间距 / 通勤估算 / 营业时间 / 闭馆日）
 │     ├─ itinerary.py        排程（时间轴推进 / 雨天换室内 / 同景区去重 / 四项预算）
+│     ├─ revise.py           现有行程增删换点（edit_token 权限）
+│     ├─ recalc.py           重算时刻/通勤/预算（含 intercity_cost / grand_total）
+│     ├─ costs.py            费用簿：归一化、汇总、增改删、预算、多币种（B12）
+│     ├─ lists.py            清单：归一化、规则生成、合并、模板/箱包（B11）
+│     ├─ transport.py        交通修改：市内三层 / 酒店段 / 城际 booking
+│     ├─ sortday.py          一天的顺路排序：最近邻 + 2-opt（B10）
+│     ├─ fx.py               Frankfurter 汇率（缓存 12h，失败可读报错）
 │     └─ experts.py          四位专家并行会诊
 ├─ data/
 │  ├─ cities.json            9 城 × 8 点位（无 Key 时的降级数据集）
@@ -1112,14 +1189,22 @@ zhixing-travel-agent/
 │  ├─ pi-sessions/           Pi 会话记录（运行时，不入库）
 │  └─ uploads/               用户上传（运行时，不入库）
 ├─ static/
+│  ├─ planner.html / planner.css / planner.js   四页工作台壳、路由、ZX 桥
+│  ├─ page-transport.js / page-costs.js / page-lists.js  三个页面模块
+│  ├─ pages.css / page-lists.css               新页面样式（含打印样式）
 │  ├─ index.html / style.css / app.js
 │  └─ guides/                生成的攻略 HTML / docx（运行时，不入库）
 ├─ docs/
 │  ├─ 需求规格说明书.md       按国标 SRS 结构写的需求文档
 │  ├─ 团队展示与选题报告.md
 │  ├─ 博客随笔.md
-│  └─ screenshots/           4 张界面截图
-├─ tests/acceptance.py       68 项验收断言
+│  ├─ sprint-log.md          Beta 每日冲刺日志
+│  ├─ BMPT-Beta冲刺计划.md   Beta 计划副本
+│  └─ screenshots/           界面截图
+├─ tests/
+│  ├─ acceptance.py          159 项 HTTP 验收断言（对真实运行服务）
+│  ├─ test_costs.py / test_lists.py / test_transport.py / test_sort.py / test_fx.py  103 个离线单测
+│  └─ ui_check.js            浏览器控制台回归脚本（13 项）
 ├─ render.yaml               Render Blueprint（简易方案，走降级模式）
 ├─ Dockerfile                Node 22 + pi + Python 单镜像
 ├─ docker-compose.yml        应用 + cloudflared 双服务、数据卷
@@ -1143,6 +1228,11 @@ zhixing-travel-agent/
 6. **周一闭馆只提示不硬判**：`open_time` 里明写「周一闭馆」的会跳过；没写的只在 `tips` 里提醒——硬判会误杀照常开放的地方。
 7. **步行耗时按路程推算**：公开的 OSRM 演示服只认驾车路径，所以步行拿的是它的真实里程，再按 4.8 km/h 折算时间（标 `估`）；城际路线仍用 `route.plan_route` 的驾车真实耗时。
 8. 天气最多 16 天，更远的日期显示「暂无预报」，不拿气候平均值猜测。
+9. **顺路排序是启发式**：按球面直线距离做最近邻 + 2-opt，不调路网矩阵，不保证全局最优；锁定景点 / 三餐 / 备注 / 住宿不挪，净收益不足 0.2 km 不改动；之后仍由 `recalc` 按真实路网或估算重算时刻。
+10. **多币种只作用于实际花费**：预计、预算、`grand_total` 与体检仍是人民币；汇率取 Frankfurter 并缓存 12h，取不到时必须手填；入账后冻结，不支持历史汇率回溯或自动重算。
+11. **清单模板是单用户资源**：没有管理员共享模板、可见性分级或多人分箱；箱包不做成员分配，重量只在手填克重时参与汇总（缺省 0，不按品类估算）。
+12. **费用 / 清单不进只读分享页与攻略文件**：只读分享、ICS、攻略导出保持原样；专家会诊实录未迁入新工作台；公交 / 地铁仍为估算；路由重排挤点仍是「先执行再提示」的破坏性操作（可撤销）。
+13. **仍未做的工程项**：多人实时协作、单机 SQLite 并发压测、收据 OCR、EML / PDF / PKPass 确认单解析、浏览器回归脚本接入 CI。
 9. **多步编排偏慢**：每调一次工具就要再问一次模型，「完整攻略」可能等 60–110 秒。换更快的模型是唯一有效解。
 10. **攻略里的地图需要联网**：Leaflet 和高德瓦片从 CDN / 瓦片服务加载。断网时文件照常可读，只是地图区显示一行提示。
 11. **docx 是简版**：Word 里嵌不了交互地图，只有标题、段落和表格；要完整版式看 HTML。
@@ -1194,6 +1284,7 @@ Pi 会规范化工具名（点号不合法，转成下划线）。`pi_bridge.py`
 | 2026-11-08 上午 | 美食专家 | 会诊扩到四位；完成 ChinaTravel benchmark 可行性实测 |
 | 2026-11-08 下午 | 提示词修复 | 发现 `SYSTEM.md` 从未被 Pi 加载（Pi 只认 `AGENTS.md`），改为 `--system-prompt <path>` 显式传入；修复后回复不再叙述执行过程，62 项验收仍全过。同期开出 `feature/chinatravel` 实验分支 |
 | 2026-11-08 晚 | 可执行性 S1 | 新增 `mcp/tools/schedule.py`：景点间距、市内通勤估算、营业时间解析与校验。排程从三个固定时间槽（09:00/14:30/19:30）改成沿时间轴推进，停留时长按类型给；同景区 POI 按「坐标 250 米 + 名字公共片段」合并；餐厅夜市不再占景点名额，商业卖场（「XX 博物馆(店)」）剔出景点池；验收加 AC-40/41/42 |
+| 2026-12-16 | **v3.0.0** | Beta 冲刺：顶栏四页工作台（行程 / 交通 / 费用 / 清单）+ hash 路由 + 移动端两行顶栏；交通页统一城际 booking 与市内三层继承、预订↔费用联动（B7）、确认短信先复核再落库（B9）；费用页预算 + 预计四拆（含城际 `grand_total`）+ 实际记账 + 分类对照 + 按天 + 多币种冻结汇率（B12）+ CSV；清单页双清单 + 规则生成 + 场景 + 导出打印 / Markdown / CSV + 隐藏已备（B8）+ 用户级模板库 + 箱包重量（B11）；顺路排序最近邻 + 2-opt（B10）；新增 `transport.edit / costs.edit / lists.edit / itinerary.sort_day` 四个工具（共 15 个）；单测 103、验收 159 全绿 |
 | 2026-12-06 | **v2.9.0** | P2：大交通升级成 booking 实体（状态 / 旅客 / 附件 / 可增删的中转段逐段显示 / 拖到别的天，约束跟着移动 / 地图上看车站到首站）；市内通勤接入 OSRM 真实路网里程（步行/自驾/打车），带缓存与每次重算的请求上限，公交地铁仍估算并在胶囊上标「估」；验收 102 |
 | 2026-12-06 | **v2.8.0** | 交通改成三层继承（整趟默认 → 当天覆盖 → 单段覆盖）：整趟与每天各一条五格分段控件，标出当前来源（整趟 / 本天）；通勤段从「hover 才出现一个改字」改成常态可见的「线—胶囊—线」控件，继承态虚描边、已指定态实底加圆点；新增酒店往返段（住处 → 首站 / 末站 → 住处，可单独设方式）；交通表单撤掉「市内交通」页，避免同一设置散在三处；验收 100 |
 | 2026-12-06 | **v2.7.1** | 历史行程加管理菜单：置顶 / 重命名 / 分享 / 删除（二次确认）；整趟行程卡片改成「首点 去 末点」；大交通改成整块卡（去程在首、返程在尾，点开编辑）；市内交通新增**地铁 / 打车**，每段通勤可单独指定（「改」按钮）；设置页支持飞猪 Key |
@@ -1217,12 +1308,12 @@ Pi 会规范化工具名（点号不合法，转成下划线）。`pi_bridge.py`
 
 后续里程碑：预算收缩 → 三餐按景点周边检索 → Memory 接入排程 → 多人协同编辑。
 
-当前验收：**102 项通过 / 0 失败 / 0 跳过**。
+当前验收：**159 项通过 / 0 失败 / 0 跳过**（`python tests/acceptance.py`）；单元测试 **103 个用例全过**。
 
 ---
 
 ## 16 声明
 
-本项目代码由本组独立实现，未复制同学仓库；参照项目仅用于功能对比，未取用其代码。使用的公开接口为 open-meteo、OSRM（免密钥公共服务）与高德开放平台（需自行申请 Key）。`data/cities.json` 的示例点位为小组自行整理的公开景点信息。
+本项目代码由本组独立实现，未复制同学仓库；参照项目仅用于功能对比，未取用其代码。使用的公开接口为 open-meteo、OSRM、Frankfurter 汇率（免密钥公共服务）与高德开放平台（需自行申请 Key）。`data/cities.json` 的示例点位为小组自行整理的公开景点信息。
 
 智能体引擎使用开源的 [Pi](https://github.com/earendil-works/pi)（MIT）；前端 Leaflet / html2canvas / jsPDF 通过 CDN 引入，各有失败降级。ChinaTravel benchmark（ICLR'26）仅用于可行性验证，代码与数据归原作者，未合入本项目。
