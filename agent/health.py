@@ -126,7 +126,10 @@ def check(plan, user_text="", use_model=True):
 
     summary = (plan or {}).get("summary") or {}
     budget = summary.get("budget")
-    total = summary.get("total_cost") or 0
+    # 含城际票价的合计；旧行程没有 grand_total 时退回四拆合计
+    total = summary.get("grand_total")
+    if total is None:
+        total = summary.get("total_cost") or 0
     if budget:
         try:
             over = float(total) - float(budget)

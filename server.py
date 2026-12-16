@@ -13,6 +13,7 @@
 这样做的原因写在 docs/需求规格说明书.md 的「非功能需求-可部署性」里：
 答辩机房里 pip 装不上包是常态，零依赖意味着 `python3 server.py` 就能跑。
 """
+import copy
 import json
 import mimetypes
 import os
@@ -31,8 +32,13 @@ from agent import Agent  # noqa: E402
 from agent import attachments, guide, health, ics, pi_bridge, titler  # noqa: E402
 from mcp import protocol  # noqa: E402
 from mcp import registry  # noqa: E402
+from mcp.tools import bookings as bookings_tool  # noqa: E402
+from mcp.tools import costs as costs_tool  # noqa: E402
+from mcp.tools import fx as fx_tool  # noqa: E402
+from mcp.tools import lists as lists_tool  # noqa: E402
 from mcp.tools import recalc  # noqa: E402
 from mcp.tools import register_all  # noqa: E402
+from mcp.tools import sortday as sortday_tool  # noqa: E402
 from mcp.tools import itinerary as itinerary_tool  # noqa: E402
 
 AGENT = Agent()
@@ -57,11 +63,30 @@ def _ensure_demo_user():
         print("[warn] 体验账号创建失败：%s" % err)
 
 
+def _num_text(n):
+    try:
+        val = float(n)
+    except (TypeError, ValueError):
+        return str(n)
+    return str(int(val)) if val == int(val) else ("%g" % val)
+
+
+def _normalize_plan(plan):
+    """读取时补齐规范结构（不改库）。"""
+    if not isinstance(plan, dict):
+        return {}
+    bookings_tool.ensure(plan)
+    costs_tool.normalize(plan)
+    lists_tool.normalize(plan)
+    return plan
+
+
 def _trip_digest(plan, edit_token=None):
     """把当前行程压成一段给模型看的摘要。
 
     只说「D1 上午开元寺」不够：模型要判断「往后挪半小时会不会撞上关门」，
-    必须看到具体时刻和停留时长。
+    必须看到具体时刻和停留时长；Beta 起还要带上交通 / 费用 / 清单，模型才知道
+    跨页改了哪一处。
     """
     plan = plan or {}
     s = plan.get("summary") or {}
@@ -79,11 +104,60 @@ def _trip_digest(plan, edit_token=None):
         for m in day.get("meals") or []:
             bits.append("%s %s" % (m.get("time") or "?", m.get("name") or ""))
         lines.append("D%s %s：%s" % (day.get("index"), day.get("date") or "", "；".join(bits)))
+
+    days = plan.get("days") or []
+    trip_mode = str(plan.get("local_transport") or "").strip()
+    if not trip_mode:
+        trip_mode = next((str(d.get("transportation") or "").strip() for d in days
+                          if str(d.get("transportation") or "").strip()), "") or "公交"
+    tbits = ["市内默认 %s" % trip_mode]
+    own = ["D%s %s" % (d.get("index"), str(d.get("transportation") or "").strip())
+           for d in days if str(d.get("transportation") or "").strip()]
+    if own:
+        tbits.append("单独设了 " + "、".join(own))
+    leg_n = sum(1 for d in days for a in d.get("attractions") or []
+                if str(a.get("transit_manual") or "").strip())
+    if leg_n:
+        tbits.append("%d 个单段覆盖" % leg_n)
+    bks = plan.get("bookings") or []
+    if bks:
+        kind_lbl = {"in": "去程", "out": "返程", "x": "城际"}
+        bsum = "；".join("%s %s %s" % (
+            kind_lbl.get(b.get("kind"), "城际"), b.get("mode") or "交通",
+            bookings_tool.STATUS.get(b.get("status"), "未订")) for b in bks[:6])
+        tbits.append("城际 %d 段（%s）" % (len(bks), bsum))
+    else:
+        tbits.append("城际 0 段")
+    lines.append("[交通] " + "；".join(tbits) + "。")
+
+    cs = costs_tool.summarize(plan)
+    pl, ac = cs["planned"], cs["actual"]
+    budget = cs.get("budget")
+    fbits = ["预算 %s" % (_num_text(budget) if budget is not None else "未设"),
+             "预计 %s（含城际 %s）" % (pl["total"], pl["intercity"])]
+    if ac["count"]:
+        cats = "、".join("%s %s" % (c, _num_text(ac["by_category"].get(c, 0)))
+                         for c in costs_tool.CATEGORY_ORDER if ac["by_category"].get(c))
+        fbits.append("已记录 %d 笔共 %s 元（%s）" % (ac["count"], _num_text(ac["total"]), cats))
+    else:
+        fbits.append("已记录 0 笔")
+    lines.append("[费用] " + "；".join(fbits) + "。")
+
+    ls = lists_tool.summarize(plan)
+    pk, td = ls["packing"], ls["todo"]
+    lines.append("[清单] 行李 %d/%d（已备 %d）；行前待办 %d/%d。" % (
+        pk["done"], pk["total"], pk["done"], td["done"], td["total"]))
+    lines.append("可用 transport.edit / costs.edit / lists.edit 修改以上内容，均需传 edit_token；"
+                 "一轮只改用户这轮提到的那一页，别顺手改别的页。")
+
     lines.append("修改要求：只动用户这次明确提到的部分，其余天和点位保持原样。")
     if edit_token:
         lines.append("[本轮修改令牌] %s" % edit_token)
-        lines.append("要改这份行程，调用 itinerary.revise(edit_token=上面那串, day=..., indoor_slot=..., "
-                     "remove=[...], add=[...])；不要用 build_plan 重排，重排会把没让改的天也换掉。")
+        lines.append("要改行程安排，调用 itinerary.revise(edit_token=上面那串, day=..., indoor_slot=..., "
+                     "remove=[...], add=[...])；要某天顺路排序用 itinerary.sort_day(edit_token, day)；"
+                     "要改交通 / 费用 / 清单，分别用 "
+                     "transport.edit / costs.edit / lists.edit（同样传 edit_token）。"
+                     "不要用 build_plan 重排，重排会把没让改的天也换掉。")
     return "\n".join(lines)
 
 
@@ -256,6 +330,18 @@ class Handler(BaseHTTPRequestHandler):
         if method == "GET" and path == "/api/me":
             return self._json({"ok": True, "user": user})
 
+        # ---------------- 汇率（实际花费多币种）----------------
+        if method == "GET" and path == "/api/fx":
+            cur = (query.get("currency") or ["CNY"])[0].strip().upper() or "CNY"
+            if cur not in fx_tool.CURRENCIES:
+                return self._error(400, "不支持的币种：%s" % cur)
+            try:
+                info = fx_tool.rate_to_cny(cur)
+            except fx_tool.FxError as e:
+                return self._error(502, str(e))
+            return self._json({"ok": True, "base": "CNY", "currency": cur,
+                               "rate": info["rate"], "source": info["source"], "at": info["at"]})
+
         # ---------------- 设置页 ----------------
         if method == "GET" and path == "/api/settings":
             amap = config.AMAP_KEY or ""
@@ -334,6 +420,10 @@ class Handler(BaseHTTPRequestHandler):
             plan = body.get("plan")
             if not isinstance(plan, dict) or not plan.get("days"):
                 return self._error(400, "没有可保存的行程数据")
+            plan = copy.deepcopy(plan)
+            bookings_tool.ensure(plan)
+            costs_tool.normalize(plan)
+            lists_tool.normalize(plan)
             tid = db.create_trip(user["id"], body.get("title"), plan, body.get("session_id"))
             return self._json({"ok": True, "id": tid})
 
@@ -343,6 +433,26 @@ class Handler(BaseHTTPRequestHandler):
         if method == "POST" and path == "/api/compare":
             return self._compare()
 
+        # ---------------- 清单模板库（用户级，跨行程复用）----------------
+        if method == "GET" and path == "/api/list-templates":
+            kind = (query.get("kind") or [None])[0]
+            if kind and kind not in ("packing", "todo"):
+                return self._error(400, "kind 只能是 packing / todo")
+            rows = db.list_templates(user["id"], kind)
+            return self._json({"ok": True, "templates": [
+                {"id": r["id"], "name": r["name"], "kind": r["kind"], "items": r["items"],
+                 "count": len(r["items"]), "created_at": r["created_at"],
+                 "updated_at": r["updated_at"]} for r in rows]})
+
+        if path.startswith("/api/list-templates/") and method == "DELETE":
+            parts = path.strip("/").split("/")
+            try:
+                tpl_id = int(parts[2])
+            except (IndexError, ValueError):
+                return self._error(400, "模板 id 不合法")
+            if not db.delete_template(tpl_id, user["id"]):
+                return self._error(404, "模板不存在")
+            return self._json({"ok": True, "id": tpl_id})
 
         if path.startswith("/api/trips/"):
             return self._trip_route(method, path, user)
@@ -601,10 +711,57 @@ class Handler(BaseHTTPRequestHandler):
 
         不在这里调 recompute：重算是给「用户手改顺序」用的；agent 这一轮
         返回的本来就是完整时间轴，再算一遍只会凭空挪时刻、白添几条改动。
+        transport / costs / lists 三类卡片只归一化对应 section 后落库，
+        不二次重算——工具内部该算的已经算过了。
         """
-        card = next((c for c in result.get("cards") or [] if c.get("type") == "itinerary"), None)
+        cards = result.get("cards") or []
+        card, section = None, None
+        for c in cards:
+            if c.get("type") == "itinerary":
+                card = c
+                break
+        if card is None:
+            for c in cards:
+                if c.get("type") in ("transport", "costs", "lists") and isinstance(c.get("data"), dict):
+                    card = c
+                    section = c.get("type")
+                    break
         if not card or not isinstance(card.get("data"), dict):
             return None
+
+        if section:
+            data = card["data"]
+            fresh = copy.deepcopy(data.get("plan") or {})
+            if not fresh.get("days"):
+                return None
+            old = {}
+            if trip_id:
+                trip = db.get_trip(trip_id, user["id"])
+                if not trip:
+                    return None
+                old = trip["plan"] or {}
+            if section == "transport":
+                costs_tool.normalize(fresh)
+                lists_tool.normalize(fresh)
+            elif section == "costs":
+                costs_tool.normalize(fresh)
+                lists_tool.normalize(fresh)
+            else:
+                lists_tool.normalize(fresh)
+                costs_tool.normalize(fresh)
+            change = recalc.item_diff(old, fresh) if old else {
+                "added": [], "removed": [], "moved": [], "retimed": [],
+                "counts": {"added": 0, "removed": 0, "moved": 0, "retimed": 0}}
+            if trip_id:
+                db.update_trip_plan(trip_id, user["id"], fresh)
+                tid, created = trip_id, False
+            else:
+                tid = db.create_trip(user["id"], None, fresh, session_id)
+                created = True
+            return {"id": tid, "plan": fresh, "change": change, "created": created,
+                    "section": section, "message": data.get("message") or "",
+                    "skipped": [], "saved_at": db.now()}
+
         # 模型给的是建计划结果：这里过一遍重算，补上 day.mode / 酒店往返段 /
         # 三层交通的生效值，否则新行程打开时这些都得等第一次编辑才出现
         fresh = recalc.recompute(card["data"])
@@ -653,8 +810,9 @@ class Handler(BaseHTTPRequestHandler):
             trip = db.get_trip(tid, user["id"])
             if not trip:
                 return self._error(404, "行程不存在")
+            plan = _normalize_plan(copy.deepcopy(trip["plan"] or {}))
             return self._json({"ok": True, "id": trip["id"], "title": trip["title"],
-                               "plan": trip["plan"], "updated_at": trip["updated_at"],
+                               "plan": plan, "updated_at": trip["updated_at"],
                                "session_id": trip["session_id"]})
 
         if not tail and method == "DELETE":
@@ -696,6 +854,208 @@ class Handler(BaseHTTPRequestHandler):
                 return self._error(404, "行程不存在")
             return self._json({"ok": True, "plan": fresh, "diff": fresh.get("diff"),
                                "change": recalc.item_diff((old or {}).get("plan") or {}, fresh)})
+
+        if tail == "sort-day" and method == "POST":
+            body = self._body()
+            if body is None:
+                return self._error(400, "请求体不是合法 JSON")
+            try:
+                day_no = int(body.get("day"))
+            except (TypeError, ValueError):
+                return self._error(400, "day 必须是天序号")
+            trip = db.get_trip(tid, user["id"])
+            if not trip:
+                return self._error(404, "行程不存在")
+            plan = copy.deepcopy(trip["plan"] or {})
+            try:
+                res = sortday_tool.sort_day(plan, day_no)
+            except sortday_tool.SortError as e:
+                return self._error(400, str(e))
+            if not res["changed"]:
+                return self._json({"ok": True, "plan": _normalize_plan(plan), "changed": False,
+                                   "saved_km": 0, "before": res["before"], "after": res["after"],
+                                   "message": res["message"]})
+            fresh = recalc.recompute(res["plan"])
+            old = trip["plan"] or {}
+            fresh["diff"] = recalc.diff_of(old, fresh)
+            if not db.update_trip_plan(tid, user["id"], fresh):
+                return self._error(404, "行程不存在")
+            return self._json({"ok": True, "plan": fresh, "changed": True,
+                               "saved_km": res["saved_km"], "before": res["before"],
+                               "after": res["after"], "message": res["message"],
+                               "change": recalc.item_diff(old, fresh),
+                               "diff": fresh.get("diff")})
+
+        if tail == "costs" and method == "PATCH":
+            body = self._body()
+            if body is None:
+                return self._error(400, "请求体不是合法 JSON")
+            trip = db.get_trip(tid, user["id"])
+            if not trip:
+                return self._error(404, "行程不存在")
+            plan = copy.deepcopy(trip["plan"] or {})
+            bookings_tool.ensure(plan)
+            costs_tool.normalize(plan)
+
+            raw = body.get("costs")
+            if raw is not None:
+                if not isinstance(raw, dict) or not isinstance(raw.get("items"), list):
+                    return self._error(400, "costs.items 必须是数组")
+                items = raw.get("items")
+                for it in items:
+                    if not isinstance(it, dict):
+                        return self._error(400, "账目格式不正确")
+                    try:
+                        costs_tool.parse_amount(it.get("amount"))
+                        costs_tool.validate_currency(it)
+                    except costs_tool.CostError as e:
+                        return self._error(400, str(e))
+                plan["costs"] = {"items": copy.deepcopy(items)}
+
+            if "budget" in body:
+                try:
+                    costs_tool.set_budget(plan, body.get("budget"))
+                except costs_tool.CostError as e:
+                    return self._error(400, str(e))
+
+            costs_tool.normalize(plan)
+            if "budget" not in body and (plan.get("summary") or {}).get("budget") is not None:
+                # items 未改预算时也把 budget_ok 与当前总价对齐
+                s = plan.setdefault("summary", {})
+                try:
+                    s["budget_ok"] = costs_tool.summarize(plan)["planned"]["total"] <= float(s["budget"])
+                except (TypeError, ValueError):
+                    pass
+            if not db.update_trip_plan(tid, user["id"], plan):
+                return self._error(404, "行程不存在")
+            cs = costs_tool.summarize(plan)
+            msg = "已记录 %d 笔，实际合计 ¥%s" % (cs["actual"]["count"], _num_text(cs["actual"]["total"]))
+            return self._json({"ok": True, "plan": plan, "costs": cs, "change": msg})
+
+        if tail == "lists" and len(parts) > 4 and parts[4] == "generate" and method == "POST":
+            body = self._body()
+            if body is None:
+                return self._error(400, "请求体不是合法 JSON")
+            kind = body.get("kind") or "both"
+            if kind not in ("packing", "todo", "both"):
+                return self._error(400, "kind 只能是 packing / todo / both")
+            tags = body.get("tags") or []
+            travelers = body.get("travelers") or []
+            if not isinstance(tags, list) or not isinstance(travelers, list):
+                return self._error(400, "tags 和 travelers 必须是数组")
+            trip = db.get_trip(tid, user["id"])
+            if not trip:
+                return self._error(404, "行程不存在")
+            plan = copy.deepcopy(trip["plan"] or {})
+            bookings_tool.ensure(plan)
+            lists_tool.normalize(plan)
+            kinds = ["packing", "todo"] if kind == "both" else [kind]
+            added = {"packing": 0, "todo": 0}
+            skipped = 0
+            for k in kinds:
+                cands = lists_tool.suggest(plan, k, {"tags": tags, "travelers": travelers})
+                n, sk = lists_tool.merge(plan, k, cands, travelers)
+                added[k] = n
+                skipped += sk
+            costs_tool.normalize(plan)
+            lists_tool.normalize(plan)
+            if not db.update_trip_plan(tid, user["id"], plan):
+                return self._error(404, "行程不存在")
+            total = added["packing"] + added["todo"]
+            if total:
+                basis = " / ".join([str(x).strip() for x in tags if str(x).strip()]) or "天数、天气与行程"
+                msg = "已加入 %d 项（按%s），已有项不重复" % (total, basis)
+            else:
+                msg = "清单已够全，没有新增"
+            return self._json({"ok": True, "plan": plan, "added": added,
+                               "skipped": skipped, "message": msg})
+
+        if tail == "lists" and len(parts) > 4 and parts[4] == "templates" and method == "POST":
+            body = self._body()
+            if body is None:
+                return self._error(400, "请求体不是合法 JSON")
+            name = str(body.get("name") or "").strip()
+            if not name or len(name) > 20:
+                return self._error(400, "模板名称需为 1–20 个字")
+            kind = body.get("kind")
+            if kind not in ("packing", "todo"):
+                return self._error(400, "kind 只能是 packing / todo")
+            trip = db.get_trip(tid, user["id"])
+            if not trip:
+                return self._error(404, "行程不存在")
+            plan = copy.deepcopy(trip["plan"] or {})
+            bookings_tool.ensure(plan)
+            lists_tool.normalize(plan)
+            items = lists_tool.snapshot_items(plan, kind)
+            if not items:
+                return self._error(400, "当前清单是空的，没有可存的内容")
+            try:
+                saved = db.save_template(user["id"], name, kind, items)
+            except ValueError as e:
+                return self._error(400, str(e))
+            tpl = {"id": saved["id"], "name": saved["name"], "kind": saved["kind"],
+                   "items": saved["items"], "count": len(saved["items"]),
+                   "updated_at": saved["updated_at"]}
+            return self._json({"ok": True, "template": tpl,
+                               "updated": bool(saved.get("updated"))})
+
+        if tail == "lists" and len(parts) > 4 and parts[4] == "apply-template" and method == "POST":
+            body = self._body()
+            if body is None:
+                return self._error(400, "请求体不是合法 JSON")
+            try:
+                tpl_id = int(body.get("template_id"))
+            except (TypeError, ValueError):
+                return self._error(400, "template_id 必须是整数")
+            tmpl = db.get_template(tpl_id, user["id"])
+            if not tmpl:
+                return self._error(404, "模板不存在")
+            trip = db.get_trip(tid, user["id"])
+            if not trip:
+                return self._error(404, "行程不存在")
+            plan = copy.deepcopy(trip["plan"] or {})
+            bookings_tool.ensure(plan)
+            lists_tool.normalize(plan)
+            added, skipped = lists_tool.apply_template_items(plan, tmpl["kind"], tmpl["items"])
+            costs_tool.normalize(plan)
+            lists_tool.normalize(plan)
+            if not db.update_trip_plan(tid, user["id"], plan):
+                return self._error(404, "行程不存在")
+            msg = "已套用模板「%s」：加入 %d 项，跳过重复 %d 项" % (tmpl["name"], added, skipped)
+            return self._json({"ok": True, "plan": plan, "added": added,
+                               "skipped": skipped, "message": msg})
+
+        if tail == "lists" and method == "PATCH":
+            body = self._body()
+            if body is None:
+                return self._error(400, "请求体不是合法 JSON")
+            raw = body.get("lists")
+            if not isinstance(raw, dict):
+                return self._error(400, "缺少 lists")
+            trip = db.get_trip(tid, user["id"])
+            if not trip:
+                return self._error(404, "行程不存在")
+            plan = copy.deepcopy(trip["plan"] or {})
+            bookings_tool.ensure(plan)
+            lists_tool.normalize(plan)
+            for kind in ("packing", "todo"):
+                if kind in raw:
+                    if not isinstance(raw[kind], list):
+                        return self._error(400, "%s 必须是数组" % kind)
+                    plan["lists"][kind] = copy.deepcopy(raw[kind])
+            if "bags" in raw:
+                if not isinstance(raw["bags"], list):
+                    return self._error(400, "bags 必须是数组")
+                plan["lists"]["bags"] = copy.deepcopy(raw["bags"])
+            costs_tool.normalize(plan)
+            lists_tool.normalize(plan)
+            if not db.update_trip_plan(tid, user["id"], plan):
+                return self._error(404, "行程不存在")
+            ls = lists_tool.summarize(plan)
+            msg = "清单已更新：行李 %d/%d，行前待办 %d/%d" % (
+                ls["packing"]["done"], ls["packing"]["total"],
+                ls["todo"]["done"], ls["todo"]["total"])
+            return self._json({"ok": True, "plan": plan, "lists": ls, "change": msg})
 
         if tail == "check" and method == "POST":
             trip = db.get_trip(tid, user["id"])

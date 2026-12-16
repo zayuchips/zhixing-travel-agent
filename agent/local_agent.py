@@ -32,6 +32,10 @@ _CARDS = {
     "hotel.search": "hotel",
     "poi.search_places": "poi",
     "poi.get_detail": "poi",
+    "transport.edit": "transport",
+    "costs.edit": "costs",
+    "lists.edit": "lists",
+    "itinerary.sort_day": "itinerary",
 }
 
 
@@ -110,7 +114,9 @@ def _summarize(name, data):
     if name == "route.plan_route":
         return "%s → %s：%s 公里 / %s 分钟" % (
             data.get("origin"), data.get("destination"), data.get("distance_km"), data.get("duration_min"))
-    if name in ("itinerary.build_plan", "itinerary.revise"):
+    if name in ("itinerary.build_plan", "itinerary.revise", "itinerary.sort_day"):
+        if name == "itinerary.sort_day":
+            return data.get("revise_note") or "已顺路排序"
         s = data.get("summary") or {}
         n = sum(len(d.get("attractions") or []) for d in data.get("days") or [])
         return "%s %s 天，%s 个景点，约 %s 元" % (
@@ -120,6 +126,8 @@ def _summarize(name, data):
     if name == "hotel.search":
         items = data.get("items") or []
         return "%s：%s 元/晚（估算）" % (data.get("city"), (items[0] or {}).get("price_per_night") if items else "—")
+    if name in ("transport.edit", "costs.edit", "lists.edit"):
+        return data.get("message") or "已更新"
     return "已返回结构化结果"
 
 

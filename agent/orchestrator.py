@@ -411,6 +411,8 @@ class Agent(object):
                 data.get("destination"), data.get("days_count"),
                 sum(len(d.get("attractions") or []) for d in data.get("days") or []),
                 s.get("total_cost"), data.get("poi_source"))
+        if name == "itinerary.sort_day":
+            return data.get("revise_note") or "已顺路排序"
         if name == "hotel.search":
             items = data.get("items") or []
             if not items:
@@ -429,6 +431,8 @@ class Agent(object):
             if data.get("cost"):
                 bits.append("人均 %s 元" % data["cost"])
             return "%s %s" % (data.get("name") or "地点", " · ".join(bits) or "已取到详情")
+        if name in ("transport.edit", "costs.edit", "lists.edit"):
+            return data.get("message") or "已更新"
         return "已返回结构化结果"
 
     @staticmethod

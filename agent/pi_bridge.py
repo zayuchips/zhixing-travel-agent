@@ -310,6 +310,10 @@ _PRETTY = {
     "geocode_search_city": "geocode.search_city",
     "expert_convene": "expert.convene",
     "itinerary_revise": "itinerary.revise",
+    "transport_edit": "transport.edit",
+    "costs_edit": "costs.edit",
+    "lists_edit": "lists.edit",
+    "itinerary_sort_day": "itinerary.sort_day",
 }
 _CARD = {
     "itinerary_build_plan": "itinerary",
@@ -322,6 +326,10 @@ _CARD = {
     # 专家意见原文进一张折叠卡（Alpha 冲刺 F4）：正文仍由主智能体合并取舍，
     # 卡片只是把「多智能体」这件事摆出证据，不要求用户读四份报告。
     "expert_convene": "experts",
+    "transport_edit": "transport",
+    "costs_edit": "costs",
+    "lists_edit": "lists",
+    "itinerary_sort_day": "itinerary",
 }
 
 

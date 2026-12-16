@@ -36,7 +36,7 @@ BIND = os.environ.get("BIND", "127.0.0.1")
 DB_PATH = os.environ.get("DB_PATH", os.path.join(DATA_DIR, "zhixing.db"))
 
 APP_NAME = "智行 · 出行规划智能体"
-APP_VERSION = "2.9.0"
+APP_VERSION = "3.0.0"
 
 # 飞猪（FlyAI）实时房价：CLI 自己也会读 ~/.flyai/config.json，这里只是允许用环境变量覆盖
 FLYAI_API_KEY = os.environ.get("FLYAI_API_KEY", "")
@@ -81,6 +81,11 @@ WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 # https 会报 SSLV3_ALERT_HANDSHAKE_FAILURE；http 端点返回同样的数据。
 OSRM_URL = os.environ.get("OSRM_URL", "http://router.project-osrm.org/route/v1/driving")
 HTTP_TIMEOUT = float(os.environ.get("HTTP_TIMEOUT", "12"))
+
+# ---- 实际花费多币种：汇率来源（Frankfurter，免 Key）----------------------
+FX_URL = os.environ.get("FX_URL", "https://api.frankfurter.app/latest")
+FX_TIMEOUT = float(os.environ.get("FX_TIMEOUT", "4"))
+FX_CACHE_TTL = int(os.environ.get("FX_CACHE_TTL", "43200"))
 
 # 工具调用失败后是否允许用离线兜底数据（答辩机房断网也能演示）
 ALLOW_OFFLINE_FALLBACK = os.environ.get("ALLOW_OFFLINE_FALLBACK", "1") == "1"

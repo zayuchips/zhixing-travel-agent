@@ -10,7 +10,7 @@
 """
 import copy
 
-from . import bookings, route, schedule
+from . import bookings, costs, lists, route, schedule
 from .itinerary import DAY_START, MEAL_GAP, TRANSPORT_PER_DAY
 
 # 早到一会儿在门口等是正常的，等超过一小时就该换点——和排程时同一条线
@@ -246,6 +246,8 @@ def recompute(plan, home=None, transport=None):
     transport 参数改的是**整趟默认**，已经单独指定过的天不会被顺手改掉。
     """
     new = bookings.ensure(copy.deepcopy(plan or {}))
+    costs.normalize(new)
+    lists.normalize(new)
     days = new.get("days") or []
     route.reset_budget()
 
@@ -431,15 +433,17 @@ def recompute(plan, home=None, transport=None):
     price = int((new.get("hotel") or {}).get("price_per_night") or 0)
     hotel_cost = price * max(0, days_count - 1) if price else int(summary.get("hotel_cost") or 0)
     total = ticket + food + hotel_cost + transport_cost
+    intercity = costs.intercity_total(new)
 
     summary.update({
         "ticket_cost": ticket, "food_cost": food, "hotel_cost": hotel_cost,
         "transport_cost": transport_cost, "total_cost": total,
+        "intercity_cost": intercity, "grand_total": total + intercity,
         "per_day": int(round(total / float(days_count))),
     })
     if summary.get("budget") is not None:
         try:
-            summary["budget_ok"] = total <= float(summary["budget"])
+            summary["budget_ok"] = total + intercity <= float(summary["budget"])
         except (TypeError, ValueError):
             pass
 

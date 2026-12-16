@@ -98,6 +98,16 @@ def _connect():
             user_id    INTEGER NOT NULL,
             expires_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS list_templates (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id    INTEGER NOT NULL,
+            name       TEXT NOT NULL,
+            kind       TEXT NOT NULL,
+            items_json TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_list_templates_user ON list_templates(user_id, kind, id);
         """
     )
     # 老库补字段：CREATE TABLE IF NOT EXISTS 不会给已存在的表加列
@@ -468,3 +478,88 @@ def get_edit_scope(token):
             "SELECT trip_id, user_id FROM edit_scopes WHERE token = ? AND expires_at >= ?",
             (token, now())).fetchone()
     return {"trip_id": row["trip_id"], "user_id": row["user_id"]} if row else None
+
+
+# ---------------- 清单模板库（用户级，跨行程复用） ----------------
+MAX_TEMPLATES_PER_USER = 50
+
+
+def _template_row(row):
+    if not row:
+        return None
+    try:
+        items = json.loads(row["items_json"] or "[]")
+    except (TypeError, ValueError):
+        items = []
+    return {"id": row["id"], "name": row["name"], "kind": row["kind"],
+            "items": items if isinstance(items, list) else [],
+            "created_at": row["created_at"], "updated_at": row["updated_at"]}
+
+
+def list_templates(user_id, kind=None):
+    with _LOCK:
+        conn = _connect()
+        if kind:
+            rows = conn.execute(
+                "SELECT * FROM list_templates WHERE user_id = ? AND kind = ? "
+                "ORDER BY updated_at DESC, id DESC", (user_id, kind)).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM list_templates WHERE user_id = ? "
+                "ORDER BY updated_at DESC, id DESC", (user_id,)).fetchall()
+    return [_template_row(r) for r in rows]
+
+
+def get_template(template_id, user_id):
+    with _LOCK:
+        conn = _connect()
+        row = conn.execute(
+            "SELECT * FROM list_templates WHERE id = ? AND user_id = ?",
+            (template_id, user_id)).fetchone()
+    return _template_row(row)
+
+
+def save_template(user_id, name, kind, items):
+    """同名同 kind 覆盖旧模板；超过每用户 50 个上限抛 ValueError。"""
+    name = str(name or "").strip()
+    if kind not in ("packing", "todo"):
+        raise ValueError("模板类型只能是 packing 或 todo")
+    payload = json.dumps(items or [], ensure_ascii=False)
+    stamp = now()
+    with _LOCK:
+        conn = _connect()
+        row = conn.execute(
+            "SELECT * FROM list_templates WHERE user_id = ? AND kind = ? AND name = ?",
+            (user_id, kind, name)).fetchone()
+        if row:
+            conn.execute(
+                "UPDATE list_templates SET items_json = ?, updated_at = ? WHERE id = ?",
+                (payload, stamp, row["id"]))
+            conn.commit()
+            saved = conn.execute("SELECT * FROM list_templates WHERE id = ?",
+                                 (row["id"],)).fetchone()
+            out = _template_row(saved)
+            out["updated"] = True
+            return out
+        count = conn.execute("SELECT COUNT(*) AS n FROM list_templates WHERE user_id = ?",
+                             (user_id,)).fetchone()["n"]
+        if count >= MAX_TEMPLATES_PER_USER:
+            raise ValueError("模板数量已达上限（最多 %d 个）" % MAX_TEMPLATES_PER_USER)
+        cur = conn.execute(
+            "INSERT INTO list_templates(user_id, name, kind, items_json, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?)", (user_id, name, kind, payload, stamp, stamp))
+        conn.commit()
+        saved = conn.execute("SELECT * FROM list_templates WHERE id = ?",
+                             (cur.lastrowid,)).fetchone()
+        out = _template_row(saved)
+        out["updated"] = False
+        return out
+
+
+def delete_template(template_id, user_id):
+    with _LOCK:
+        conn = _connect()
+        cur = conn.execute("DELETE FROM list_templates WHERE id = ? AND user_id = ?",
+                           (template_id, user_id))
+        conn.commit()
+    return cur.rowcount > 0
