@@ -13,6 +13,14 @@
   var CURRENCIES = ["CNY", "USD", "EUR", "JPY", "HKD", "GBP", "THB", "SGD", "KRW", "MYR", "AUD"];
   var SYMBOLS = { CNY: "¥", USD: "$", EUR: "€", JPY: "JP¥", HKD: "HK$", GBP: "£", THB: "฿",
                   SGD: "S$", KRW: "₩", MYR: "RM", AUD: "A$" };
+  var CAT_CHAR = { "餐饮": "餐", "住宿": "住", "交通": "行", "门票": "票", "购物": "购", "其他": "他" };
+
+  function iconEdit() {
+    return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4z"></path><path d="M13 6.5l4 4"></path></svg>';
+  }
+  function iconTrash() {
+    return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>';
+  }
 
   function S() { return window.ZX.S; }
   function esc(s) { return window.ZX.esc(s); }
@@ -107,6 +115,11 @@
              count: list.length, hasFx: hasFx };
   }
 
+  function dayBadge(n) {
+    var dn = ((Number(n) - 1) % 4) + 1;
+    return '<span class="dnum' + (dn > 1 ? " d" + dn : "") + '">D' + n + "</span>";
+  }
+
   function actualListHtml() {
     var list = items().slice();
     var dayKeys = days().map(function (d) { return d.index; });
@@ -124,14 +137,23 @@
     if (hasNone) { order.push("none"); }
 
     if (!list.length) {
-      return '<div class="cost-empty">还没有记账。旅途中每花一笔就记一下，右边立刻能和预算对上。</div>';
+      return '<div class="cost-empty">还没有记账。在右边「记一笔」记下第一笔，或者直接对下方说：记一笔，午饭 68 元。</div>';
     }
     return order.map(function (key) {
       var arr = groups[key] || [];
-      var subtotal = arr.reduce(function (s, it) { return s + num(it.amount); }, 0);
-      var head = key === "none" ? "未指定天" : dayLabel(+key);
-      return '<div class="cost-group">' +
-        '<div class="cost-group-head"><span>' + esc(head) + "</span><em>小计 " + fmtY(subtotal) + "</em></div>" +
+      var subtotal = arr.reduce(function (s, it) { return s + baseOf(it); }, 0);
+      var head;
+      if (key === "none") {
+        head = '<span class="cg-name">未指定天</span>';
+      } else {
+        var d = dayOf(+key);
+        var dateTxt = [d && d.date ? String(d.date).slice(5) : "", d && d.weekday ? d.weekday : ""]
+          .filter(Boolean).join(" ");
+        head = '<span class="cg-name">' + dayBadge(+key) + (dateTxt ? "<span>" + esc(dateTxt) + "</span>" : "") + "</span>";
+      }
+      return '<div class="cp-group">' +
+        '<div class="cp-group-head">' + head + "<span>" + arr.length + " 笔</span>" +
+        "<em>小计 " + fmtY(subtotal) + "</em></div>" +
         arr.map(costRowHtml).join("") + "</div>";
     }).join("");
   }
@@ -150,46 +172,53 @@
       }).join("");
       var isFx = cur !== "CNY";
       return '<div class="cost-row editing" data-cost-row="' + esc(id) + '" data-focus-key="' + esc(key) + '" data-edit-row="1">' +
-        '<select data-edit-f="currency" aria-label="币种">' + curOpts + "</select>" +
-        '<input class="ce-amt" data-edit-f="amount" type="number" min="0" step="0.01" value="' + esc(it.amount) + '" aria-label="金额">' +
-        '<select data-edit-f="category" aria-label="分类">' + CATS.map(function (c) {
-          return "<option" + (c === it.category ? " selected" : "") + ">" + c + "</option>";
-        }).join("") + "</select>" +
-        '<select data-edit-f="day" aria-label="归属天">' + dayOpts + "</select>" +
-        '<input class="ce-title" data-edit-f="title" maxlength="40" value="' + esc(it.title) + '" aria-label="名称">' +
+        '<div class="ce-grid">' +
+          '<label class="ce-f"><span>币种</span><select data-edit-f="currency" aria-label="币种">' + curOpts + "</select></label>" +
+          '<label class="ce-f"><span>金额</span><input class="ce-amt" data-edit-f="amount" type="number" min="0" step="0.01" value="' + esc(it.amount) + '" aria-label="金额"></label>' +
+          '<label class="ce-f"><span>分类</span><select data-edit-f="category" aria-label="分类">' + CATS.map(function (c) {
+            return "<option" + (c === it.category ? " selected" : "") + ">" + c + "</option>";
+          }).join("") + "</select></label>" +
+          '<label class="ce-f"><span>归属</span><select data-edit-f="day" aria-label="归属天">' + dayOpts + "</select></label>" +
+          '<label class="ce-f ce-wide"><span>名称</span><input class="ce-title" data-edit-f="title" maxlength="40" value="' + esc(it.title) + '" aria-label="名称"></label>' +
+        "</div>" +
         '<div class="fx-edit-row" data-edit-fx' + (isFx ? "" : ' style="display:none"') + '>' +
           '<span>1 <i class="fx-unit">' + esc(cur) + '</i> =</span>' +
           '<input class="fx-rate" data-edit-f="rate" type="number" step="0.000001" min="0" value="' + (isFx ? esc(fmtRate(it.rate)) : "") + '" aria-label="汇率">' +
-          '<span>CNY</span>' +
+          "<span>CNY</span>" +
           '<button type="button" class="pbtn sm ghost" data-act="fetch-rate">取汇率</button>' +
           '<span class="fx-src" data-fx-src>' + (isFx ? esc("汇率 " + fmtRate(it.rate) + " · " + rateSourceLabel(it)) : "") + "</span>" +
         "</div>" +
-        '<span class="ce-ops"><button class="pbtn sm primary" data-act="save-cost" data-id="' + esc(id) + '">保存</button>' +
-        '<button class="pbtn sm ghost" data-act="cancel-cost">取消</button></span>' +
+        '<div class="ce-ops"><button class="pbtn sm primary" data-act="save-cost" data-id="' + esc(id) + '">保存</button>' +
+        '<button class="pbtn sm ghost" data-act="cancel-cost">取消</button></div>' +
         "</div>";
     }
     var badge = it.booking_id
       ? '<button class="c-bk-badge" data-act="goto-booking" data-bid="' + esc(it.booking_id) +
         '" title="去交通页查看这段预订">来自预订</button>'
       : "";
-    var dayTag = it.day == null ? "未指定" : "D" + it.day;
+    var tile = '<span class="cp-cat-tile" data-cat="' + esc(it.category) + '" aria-hidden="true">' +
+      esc(CAT_CHAR[it.category] || "他") + "</span>";
     var amtHtml;
     if (cur !== "CNY") {
-      amtHtml = '<span class="c-amt fx"><b>' + esc(fmtOrig(it.amount, cur)) + "</b>" +
+      amtHtml = '<span class="cp-amt fx"><b>' + esc(fmtOrig(it.amount, cur)) + "</b>" +
         "<em>≈ " + fmtY(baseOf(it)) + "</em>" +
         "<small>汇率 " + esc(fmtRate(it.rate)) + " · " + esc(rateSourceLabel(it)) + "</small></span>";
     } else {
-      amtHtml = '<span class="c-amt">' + fmtY(it.amount) + "</span>";
+      amtHtml = '<span class="cp-amt">' + fmtY(it.amount) + "</span>";
     }
+    var dayTxt = it.day == null ? "未指定天" : "D" + it.day;
+    var metaTxt = esc(it.category) + " · " + esc(dayTxt) + (it.note ? " · " + esc(it.note) : "");
     return '<div class="cost-row" data-cost-row="' + esc(id) + '" data-focus-key="' + esc(key) + '">' +
-      '<span class="c-day">' + esc(dayTag) + "</span>" +
-      '<span class="c-cat" data-cat="' + esc(it.category) + '">' + esc(it.category) + "</span>" +
-      '<span class="c-title">' + badge + "<span>" + esc(it.title || it.category) + "</span></span>" +
+      tile +
+      '<div class="cp-row-main">' +
+        '<div class="cp-row-top"><span class="cp-row-title">' + esc(it.title || it.category) + "</span>" + badge + "</div>" +
+        '<div class="cp-row-meta">' + metaTxt + "</div>" +
+      "</div>" +
       amtHtml +
       '<span class="c-ops">' +
-        '<button class="c-icon" data-act="edit-cost" data-id="' + esc(id) + '" title="编辑这笔" aria-label="编辑这笔">✎</button>' +
+        '<button class="c-icon" data-act="edit-cost" data-id="' + esc(id) + '" title="编辑这笔" aria-label="编辑这笔">' + iconEdit() + '</button>' +
         '<button class="c-icon danger' + (P.armedDel === id ? " armed" : "") + '" data-act="del-cost" data-id="' + esc(id) +
-          '" title="删除这笔" aria-label="删除这笔">' + (P.armedDel === id ? "再点一次" : "🗑") + "</button>" +
+          '" title="删除这笔" aria-label="删除这笔">' + (P.armedDel === id ? "再点一次" : iconTrash()) + "</button>" +
       "</span></div>";
   }
 
@@ -211,6 +240,17 @@
       fmtSigned(c.planned.total - c.actualTotal) + "</td></tr></tbody></table>";
   }
 
+  function kpiIcon(kind) {
+    var paths = {
+      budget: '<rect x="3" y="6" width="18" height="13" rx="3"></rect><path d="M3 10h18M15 14h3"></path>',
+      plan: '<path d="M4 19V10M10 19V5M16 19v-7M22 19H2"></path>',
+      actual: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path>',
+      left: '<circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M9.5 10.5h5M9.5 13.5h5"></path>'
+    };
+    return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (paths[kind] || paths.budget) + "</svg>";
+  }
+
   function cardsHtml(c) {
     var hasBudget = c.budget !== null;
     var remain = hasBudget ? round2(c.budget - c.actualTotal) : null;
@@ -222,17 +262,21 @@
         '<button class="pbtn sm ghost" data-act="cancel-budget">取消</button></div>';
     } else {
       budgetCell = '<div class="cc-val">' + (hasBudget ? fmtY(c.budget) : '<span class="muted">未设</span>') +
-        '<button class="c-icon" data-act="edit-budget" title="修改预算" aria-label="修改预算">✎</button></div>';
+        '<button class="c-icon" data-act="edit-budget" title="修改预算" aria-label="修改预算">' + iconEdit() + '</button></div>';
     }
-    return '<div class="cost-cards">' +
-      '<div class="cost-card"><span class="cc-lab">总预算</span>' + budgetCell + "</div>" +
-      '<div class="cost-card"><span class="cc-lab">预计花费</span><div class="cc-val">' + fmtY(c.planned.total) +
-        '</div><small>含城际 ' + fmtY(c.planned.intercity) + "</small></div>" +
-      '<div class="cost-card"><span class="cc-lab">已记录</span><div class="cc-val">' + fmtY(c.actualTotal) +
-        "</div><small>" + c.count + " 笔" + (c.hasFx ? " · 含外币折算" : "") + "</small></div>" +
-      '<div class="cost-card' + (remain !== null && remain < 0 ? " over" : "") + '"><span class="cc-lab">剩余预算</span>' +
+    var overCls = remain !== null && remain < 0 ? " over" : "";
+    return '<div class="cp-kpis">' +
+      '<div class="cp-kpi k-budget"><div class="kpi-top"><span class="kpi-ic" aria-hidden="true">' + kpiIcon("budget") + '</span><span class="cc-lab">总预算</span></div>' +
+        budgetCell + "<small>" + (hasBudget ? "点 ✎ 可修改或清空" : "还没设预算") + "</small></div>" +
+      '<div class="cp-kpi k-plan"><div class="kpi-top"><span class="kpi-ic" aria-hidden="true">' + kpiIcon("plan") + '</span><span class="cc-lab">预计花费</span></div>' +
+        '<div class="cc-val">' + fmtY(c.planned.total) + "</div>" +
+        "<small>含城际 " + fmtY(c.planned.intercity) + "</small></div>" +
+      '<div class="cp-kpi k-actual"><div class="kpi-top"><span class="kpi-ic" aria-hidden="true">' + kpiIcon("actual") + '</span><span class="cc-lab">已记录</span></div>' +
+        '<div class="cc-val">' + fmtY(c.actualTotal) + "</div>" +
+        "<small>" + c.count + " 笔" + (c.hasFx ? " · 含外币折算" : "") + "</small></div>" +
+      '<div class="cp-kpi k-left' + overCls + '"><div class="kpi-top"><span class="kpi-ic" aria-hidden="true">' + kpiIcon("left") + '</span><span class="cc-lab">剩余预算</span></div>' +
         '<div class="cc-val">' + (remain === null ? "—" : fmtY(remain)) + "</div>" +
-        "<small>" + (remain === null ? "先设预算" : "预算 − 已记录") + "</small></div>" +
+        "<small>" + (remain === null ? "先设预算" : (remain < 0 ? "已超出 " + fmtY(-remain) : "预算 − 已记录")) + "</small></div>" +
       "</div>";
   }
 
@@ -260,7 +304,7 @@
   }
 
   function formHtml() {
-    var dayOpts = '<option value="">未指定</option>' + days().map(function (d) {
+    var dayOpts = '<option value="">未指定天</option>' + days().map(function (d) {
       return '<option value="' + d.index + '">D' + d.index + (d.date ? " " + esc(String(d.date).slice(5)) : "") + "</option>";
     }).join("");
     var cur = (P.rate && P.rate.currency) || "CNY";
@@ -269,23 +313,28 @@
       return "<option" + (c === cur ? " selected" : "") + ">" + c + "</option>";
     }).join("");
     return '<form class="cost-add" id="cost-add-form" novalidate>' +
-      '<select id="cost-currency" aria-label="币种">' + curOpts + "</select>" +
-      '<span class="ca-amount"><i id="cost-sym">' + esc(symbolOf(cur)) + '</i><input id="cost-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="金额" aria-label="金额"></span>' +
-      '<select id="cost-cat" aria-label="分类">' + CATS.map(function (c) {
-        return "<option" + (c === "餐饮" ? " selected" : "") + ">" + c + "</option>";
-      }).join("") + "</select>" +
-      '<select id="cost-day" aria-label="归属天">' + dayOpts + "</select>" +
-      '<input id="cost-title" maxlength="40" placeholder="名称 / 备注" aria-label="名称或备注">' +
-      '<button class="pbtn primary" type="submit">记下</button>' +
+      '<div class="ca-row">' +
+        '<select id="cost-currency" aria-label="币种">' + curOpts + "</select>" +
+        '<span class="ca-amount"><i id="cost-sym">' + esc(symbolOf(cur)) +
+          '</i><input id="cost-amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="金额" aria-label="金额"></span>' +
+      "</div>" +
+      '<div class="ca-row">' +
+        '<select id="cost-cat" aria-label="分类">' + CATS.map(function (c) {
+          return "<option" + (c === "餐饮" ? " selected" : "") + ">" + c + "</option>";
+        }).join("") + "</select>" +
+        '<select id="cost-day" aria-label="归属天">' + dayOpts + "</select>" +
+      "</div>" +
+      '<input id="cost-title" maxlength="40" placeholder="名称 / 备注（例如：午饭姜母鸭）" aria-label="名称或备注">' +
       '<div class="fx-row" id="cost-fx-row"' + (isFx ? "" : " hidden") + '>' +
         '<span>1 <b id="fx-unit">' + esc(cur) + "</b> =</span>" +
         '<input id="cost-rate" type="number" step="0.000001" min="0" value="' + esc((P.rate && P.rate.value) || "") + '" placeholder="取汇率…" aria-label="汇率">' +
-        '<span>CNY</span>' +
+        "<span>CNY</span>" +
         '<button type="button" class="pbtn sm ghost" data-act="fetch-fx">取汇率</button>' +
         '<span class="fx-src" id="cost-fx-src">' + esc(fxSrcText(P.rateMeta)) + "</span>" +
       "</div>" +
-      "</form>" +
-      '<div class="cost-err" id="cost-err" role="alert"></div>';
+      '<button class="pbtn primary ca-submit" type="submit">记下这笔</button>' +
+      '<div class="cost-err" id="cost-err" role="alert"></div>' +
+      "</form>";
   }
 
   var FOOT = "预计 = 行程排程估算（门票取高德人均，多数为空；住宿为估算或实时报价；市内交通公交/地铁为估算）" +
@@ -351,15 +400,39 @@
     }
     var p = plan();
     var c = compute(p);
-    root.innerHTML = '<div class="zx-page" data-page="costs">' +
-      '<header class="pg-head"><div class="pg-title"><h2>费用</h2>' +
-      '<p class="pg-sub">预算与预计按人民币口径；实际花费是你自己记的账，不代表已支付</p></div>' +
-      '<div class="pg-acts"><button class="pbtn ghost" data-act="export-csv">导出 CSV</button></div></header>' +
-      cardsHtml(c) + progressHtml(c) +
-      '<section class="pg-card"><div class="pg-sec-head"><h3>分类对照</h3></div>' + tableHtml(c) + "</section>" +
-      '<section class="pg-card"><div class="pg-sec-head"><h3>记一笔</h3></div>' + formHtml() +
-        '<div class="cost-list-head">已记录（' + items().length + "）</div>" +
-        actualListHtml() + "</section>" +
+    root.innerHTML = '<div class="zx-page zx-costs" data-page="costs">' +
+      '<header class="pg-bar">' +
+        '<div class="pg-lead"><div class="pg-title"><h2>费用</h2>' +
+        '<p class="pg-sub">预算与预计按人民币口径；实际花费是你自己记的账，不代表已支付</p></div></div>' +
+        '<div class="pg-acts">' +
+          '<button class="pbtn ghost" data-act="export-csv">导出 CSV</button>' +
+          '<button class="pbtn primary" data-act="focus-add">＋ 记一笔</button>' +
+        "</div>" +
+      "</header>" +
+      cardsHtml(c) +
+      '<div class="cp-layout">' +
+        '<div class="cp-main">' +
+          '<section class="pg-card cp-ledger">' +
+            '<div class="cp-ledger-head"><h3>费用明细</h3>' +
+              '<span class="cp-count">' + items().length + " 笔 · 合计 " + fmtY(c.actualTotal) + "</span></div>" +
+            actualListHtml() +
+          "</section>" +
+        "</div>" +
+        '<aside class="cp-side">' +
+          '<section class="pg-card cp-card">' +
+            '<div class="cp-card-head"><h3>记一笔</h3><span>只记账，不代表已支付</span></div>' +
+            formHtml() +
+          "</section>" +
+          '<section class="pg-card cp-card">' +
+            '<div class="cp-card-head"><h3>分类对照</h3><span>预计 vs 实际</span></div>' +
+            tableHtml(c) +
+          "</section>" +
+          '<section class="pg-card cp-card">' +
+            '<div class="cp-card-head"><h3>预算进度</h3><span>预计 / 已记录 占预算</span></div>' +
+            progressHtml(c) +
+          "</section>" +
+        "</aside>" +
+      "</div>" +
       '<p class="pg-foot">' + FOOT + "</p>" +
       "</div>";
 
@@ -543,6 +616,14 @@
   function onAct(act, btn) {
     var id = btn.dataset.id;
     if (act === "go-plan") { ZX.gotoTab("plan", true); return; }
+    if (act === "focus-add") {
+      var el = document.getElementById("cost-amount");
+      if (el) {
+        try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { el.scrollIntoView(); }
+        try { el.focus({ preventScroll: true }); } catch (e2) { el.focus(); }
+      }
+      return;
+    }
     if (act === "export-csv") { exportCostsCsv(); return; }
     if (act === "edit-budget") { P.budgetEdit = true; render(); return; }
     if (act === "cancel-budget") { P.budgetEdit = false; render(); return; }

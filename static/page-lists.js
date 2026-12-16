@@ -34,6 +34,13 @@
   var TAB_LABEL = { packing: "行李清单", todo: "行前待办" };
   var BAG_COLORS = ["#c9762b", "#2e6e8e", "#6b7f3a", "#8a5a9e", "#a8452f", "#c9a227"];
   var MAX_BAGS = 8;
+  var CAT_TONE = {
+    packing: { "证件": "#c9762b", "衣物": "#2e6e8e", "电子": "#6b7f3a", "洗护": "#2f8a7a", "药品": "#a8452f", "其他": "#8b7a68" },
+    todo: { "预订": "#c9762b", "证件": "#2e6e8e", "交通": "#3b79c4", "住宿": "#8a5a9e", "行程": "#6b7f3a", "其他": "#8b7a68" }
+  };
+  function catColor(kind, cat) {
+    return (CAT_TONE[kind] && CAT_TONE[kind][cat]) || "#8b7a68";
+  }
 
   function S() { return window.ZX.S; }
   function esc(s) { return window.ZX.esc(s); }
@@ -107,6 +114,13 @@
     return { total: arr.length, done: done, pct: pct(done, arr.length) };
   }
 
+  function iconEdit() {
+    return '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4z"></path><path d="M13 6.5l4 4"></path></svg>';
+  }
+  function iconTrash() {
+    return '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"></path><path d="M10 11v5M14 11v5"></path></svg>';
+  }
+
   function checkMark(done) {
     return done
       ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'
@@ -128,47 +142,54 @@
     var id = esc(it.id || "");
     var editing = P.editingId === it.id;
     if (editing) {
-      var extra = "";
+      var extra = '<label class="li-qty-edit"><span>×</span><input class="li-edit-qty" type="number" min="1" max="99" value="' +
+        (it.qty || 1) + '" aria-label="数量"></label>';
       if (kind === "packing") {
         var bagOpts = '<option value="">未分箱</option>' + bags().map(function (b) {
           return '<option value="' + esc(b.id) + '"' + (b.id === it.bag_id ? " selected" : "") + ">" + esc(b.name) + "</option>";
         }).join("");
-        extra = '<div class="li-edit-extra">' +
-          '<label>箱包<select class="li-edit-bag" aria-label="箱包">' + bagOpts + "</select></label>" +
+        extra += '<label>箱包<select class="li-edit-bag" aria-label="箱包">' + bagOpts + "</select></label>" +
           '<label>单件重量(g)<input class="li-edit-weight" type="number" min="0" max="50000" step="1" value="' +
-            esc(it.weight_g ? it.weight_g : "") + '" aria-label="单件重量克"></label>' +
-          "</div>";
+            esc(it.weight_g ? it.weight_g : "") + '" aria-label="单件重量克"></label>';
       }
       return '<div class="li-row editing' + (it.done ? " done" : "") + '" data-id="' + id + '" data-edit-row="1">' +
         '<span class="li-check static">' + checkMark(it.done) + "</span>" +
         '<input class="li-edit-text" maxlength="60" value="' + esc(it.text) + '" aria-label="条目内容">' +
-        '<span class="li-qty-edit">×<input class="li-edit-qty" type="number" min="1" max="99" value="' + (it.qty || 1) + '" aria-label="数量"></span>' +
-        '<button class="pbtn sm primary" data-act="save-edit" data-id="' + id + '">保存</button>' +
-        '<button class="pbtn sm ghost" data-act="cancel-edit">取消</button>' +
-        extra +
-        "</div>";
+        '<div class="li-edit-extra">' + extra + "</div>" +
+        '<div class="li-edit-ops">' +
+          '<button class="pbtn sm primary" data-act="save-edit" data-id="' + id + '">保存</button>' +
+          '<button class="pbtn sm ghost" data-act="cancel-edit">取消</button>' +
+        "</div></div>";
     }
-    var wTag = "", bTag = "";
+    var meta = "";
     if (kind === "packing") {
       if ((Number(it.weight_g) || 0) > 0) {
-        wTag = '<span class="li-weight" title="单件重量">' + esc(fmtWeight(it.weight_g)) + "</span>";
+        meta += '<span class="li-weight" title="单件重量">' + esc(fmtWeight(it.weight_g)) + "</span>";
       }
       var bag = bagById(it.bag_id);
       if (bag) {
-        bTag = '<span class="li-bag"><i style="background:' + esc(bag.color) + '"></i>' + esc(bag.name) + "</span>";
+        meta += '<span class="li-bag"><i style="background:' + esc(bag.color) + '"></i>' + esc(bag.name) + "</span>";
       }
     }
+    if (it.auto) {
+      meta += '<span class="li-auto" title="按天数、天气与行程生成的初稿">推荐</span>';
+    }
+    meta += '<select class="li-assignee" data-assign="' + id + '" aria-label="负责人">' + assigneeOptions(it.assignee) + "</select>";
+
     return '<div class="li-row' + (it.done ? " done" : "") + '" data-id="' + id + '" data-focus-key="item:' + id + '">' +
       '<button class="li-check" data-act="toggle" data-id="' + id + '" role="checkbox" aria-checked="' +
         (it.done ? "true" : "false") + '" title="' + (it.done ? "取消勾选" : "勾选为已备") + '">' + checkMark(it.done) + "</button>" +
-      '<span class="li-text" data-act="edit" data-id="' + id + '" title="点击修改">' + esc(it.text) + "</span>" +
-      ((it.qty || 1) > 1 ? '<span class="li-qty">×' + (it.qty || 1) + "</span>" : "") +
-      wTag + bTag +
-      (it.auto ? '<span class="li-auto" title="按天数、天气与行程生成的初稿">推荐</span>' : "") +
-      '<button class="li-edit" data-act="edit" data-id="' + id + '" title="编辑" aria-label="编辑">✎</button>' +
-      '<select class="li-assignee" data-assign="' + id + '" aria-label="负责人">' + assigneeOptions(it.assignee) + "</select>" +
-      '<button class="li-del" data-act="del" data-id="' + id + '" title="删除" aria-label="删除">🗑</button>' +
-      "</div>";
+      '<div class="li-main">' +
+        '<div class="li-top">' +
+          '<span class="li-text" data-act="edit" data-id="' + id + '" title="点击修改">' + esc(it.text) + "</span>" +
+          ((it.qty || 1) > 1 ? '<span class="li-qty">×' + (it.qty || 1) + "</span>" : "") +
+        "</div>" +
+        '<div class="li-meta">' + meta + "</div>" +
+      "</div>" +
+      '<div class="li-side">' +
+        '<button class="li-edit" data-act="edit" data-id="' + id + '" title="编辑" aria-label="编辑">' + iconEdit() + '</button>' +
+        '<button class="li-del" data-act="del" data-id="' + id + '" title="删除" aria-label="删除">' + iconTrash() + '</button>' +
+      "</div></div>";
   }
 
   function groupsHtml(kind) {
@@ -177,7 +198,7 @@
       var msg = kind === "packing"
         ? "还没有行李清单。点「智能生成初稿」，按天数、天气和行程先列一份。"
         : "还没有行前待办。可以生成「未订交通 / 未订住宿」等待办。";
-      return '<div class="lists-empty"><p>' + msg + '</p>' +
+      return '<div class="lists-empty"><p>' + msg + "</p>" +
         '<button class="pbtn primary" data-act="generate"' + (P.generating ? " disabled" : "") + ">" +
         (P.generating ? "生成中…" : "智能生成初稿") + "</button></div>";
     }
@@ -188,8 +209,11 @@
       if (!visible.length) { return ""; }
       var done = all.filter(function (x) { return x.done; }).length;
       return '<section class="li-group" data-cat="' + cat + '">' +
-        '<div class="li-group-head"><b>' + cat + "</b><span>" + done + "/" + all.length + "</span></div>" +
-        visible.map(function (it) { return rowHtml(it, kind); }).join("") +
+        '<div class="li-group-head">' +
+          '<span class="lg-name"><i class="cat-dot" style="background:' + catColor(kind, cat) + '"></i><b>' + cat + "</b></span>" +
+          '<span class="lg-count">' + done + "/" + all.length + "</span>" +
+        "</div>" +
+        '<div class="li-group-body">' + visible.map(function (it) { return rowHtml(it, kind); }).join("") + "</div>" +
         "</section>";
     }).join("");
     if (!html && P.hideDone) {
@@ -233,51 +257,68 @@
       rows + '<div class="tpl-foot">' + foot + "</div></div>";
   }
 
-  function bagsBarHtml() {
+  function bagFormHtml() {
+    if (!P.bagForm) { return ""; }
+    var editing = P.bagForm.mode === "edit" ? bagById(P.bagForm.id) : null;
+    if (P.bagForm.mode === "edit" && !editing) {
+      P.bagForm = null;
+      return "";
+    }
+    var name = editing ? editing.name : "";
+    var lim = editing && editing.limit_g ? kgShort(editing.limit_g) : "";
+    var curColor = P.bagColor || BAG_COLORS[0];
+    return '<div class="bag-form" data-bag-form>' +
+      '<div class="bag-form-title">' + (editing ? "编辑箱包" : "新箱包") + "</div>" +
+      '<input id="bag-name" maxlength="20" placeholder="箱包名称（1–20 字）" value="' + esc(name) + '" autocomplete="off" aria-label="箱包名称">' +
+      '<input id="bag-limit" type="number" min="0.5" max="50" step="0.1" placeholder="限重 kg（可空 = 不限）" value="' + esc(lim) + '" aria-label="限重 kg">' +
+      '<div class="bag-form-row"><span class="bag-colors">' + BAG_COLORS.map(function (c, i) {
+        return '<button type="button" class="bag-color' + (c === curColor ? " on" : "") +
+          '" data-act="bag-color" data-color="' + c + '" style="background:' + c + '" aria-label="预设颜色 ' + (i + 1) + '"></button>';
+      }).join("") + "</span></div>" +
+      '<div class="bag-form-ops">' +
+        '<button class="pbtn sm primary" data-act="bag-save">保存</button>' +
+        '<button class="pbtn sm ghost" data-act="bag-cancel">取消</button>' +
+        (editing ? '<button class="pbtn sm ghost danger" data-act="bag-del">' +
+          (P.bagArmedDel ? "再点一次删除" : "删除箱包") + "</button>" : "") +
+      "</div></div>";
+  }
+
+  function bagsRailHtml() {
     if (P.tab !== "packing") { return ""; }
     var bs = bags();
     var ws = weightSummary();
-    var chips = bs.map(function (b) {
+    var cards = bs.map(function (b) {
       var used = ws.per[b.id] || 0;
       var over = b.limit_g > 0 && used > b.limit_g;
-      var txt = b.name + " " + kgShort(used) + (b.limit_g > 0 ? "/" + kgShort(b.limit_g) : "") + " kg";
-      if (over) { txt += " · 超 " + kgShort(used - b.limit_g) + " kg"; }
-      return '<button class="bag-chip' + (over ? " over" : "") + '" data-act="edit-bag" data-id="' +
+      var cnt = listsOf("packing").filter(function (it) { return it.bag_id === b.id; }).length;
+      var pctUsed = b.limit_g > 0 ? Math.min(100, Math.round(used / b.limit_g * 100)) : 0;
+      var sub = b.limit_g > 0
+        ? (over ? "超 " + kgShort(used - b.limit_g) + " kg" : "还剩 " + kgShort(b.limit_g - used) + " kg")
+        : "不限重";
+      return '<button class="bag-card' + (over ? " over" : "") + '" data-act="edit-bag" data-id="' +
         esc(b.id) + '" title="点一下编辑箱包">' +
-        '<i style="background:' + esc(b.color) + '"></i>' + esc(txt) + "</button>";
+        '<span class="bag-card-top"><i style="background:' + esc(b.color) + '"></i>' +
+          '<span class="bag-name">' + esc(b.name) + '</span><span class="bag-cnt">' + cnt + " 件</span></span>" +
+        '<span class="bag-nums"><b>' + kgShort(used) + " kg</b>" +
+          (b.limit_g > 0 ? "<span>/ " + kgShort(b.limit_g) + " kg</span>" : "") + "</span>" +
+        (b.limit_g > 0 ? '<span class="bag-bar"><i style="width:' + pctUsed + '%"></i></span>' : "") +
+        '<span class="bag-sub' + (over ? " warn" : "") + '">' + sub + "</span>" +
+      "</button>";
     }).join("");
-    var addBtn = bs.length >= MAX_BAGS ? "" : '<button class="bag-add" data-act="new-bag">＋ 箱包</button>';
-    var form = "";
-    if (P.bagForm) {
-      var editing = P.bagForm.mode === "edit" ? bagById(P.bagForm.id) : null;
-      if (P.bagForm.mode === "edit" && !editing) {
-        P.bagForm = null;
-      } else {
-        var name = editing ? editing.name : "";
-        var lim = editing && editing.limit_g ? kgShort(editing.limit_g) : "";
-        var curColor = P.bagColor || BAG_COLORS[0];
-        form = '<div class="bag-form" data-bag-form>' +
-          '<input id="bag-name" maxlength="20" placeholder="箱包名称（1–20 字）" value="' + esc(name) + '" autocomplete="off" aria-label="箱包名称">' +
-          '<input id="bag-limit" type="number" min="0.5" max="50" step="0.1" placeholder="限重 kg（可空=不限）" value="' + esc(lim) + '" aria-label="限重 kg">' +
-          '<span class="bag-colors">' + BAG_COLORS.map(function (c, i) {
-            return '<button type="button" class="bag-color' + (c === curColor ? " on" : "") +
-              '" data-act="bag-color" data-color="' + c + '" style="background:' + c + '" aria-label="预设颜色 ' + (i + 1) + '"></button>';
-          }).join("") + "</span>" +
-          '<button class="pbtn sm primary" data-act="bag-save">保存</button>' +
-          '<button class="pbtn sm ghost" data-act="bag-cancel">取消</button>' +
-          (editing ? '<button class="pbtn sm ghost danger" data-act="bag-del">' +
-            (P.bagArmedDel ? "再点一次删除" : "删除箱包") + "</button>" : "") +
-          "</div>";
-      }
-    }
-    return '<div class="bags-bar">' +
-      '<span class="bags-sum">未分箱 ' + unbaggedCount() + " 件 · " + kgShort(ws.per.un || 0) + " kg</span>" +
-      chips + addBtn + "</div>" + form;
+    var addBtn = bs.length >= MAX_BAGS ? "" : '<button class="bag-add" data-act="new-bag">＋ 添加箱包</button>';
+    return '<aside class="bags-rail" data-bags-rail>' +
+      '<div class="bags-head"><b>箱包</b><span class="bags-sum">合计 ' + kgShort(ws.total) +
+        " kg · 未分箱 " + unbaggedCount() + " 件 " + kgShort(ws.per.un || 0) + " kg</span></div>" +
+      '<div class="bag-list">' + (cards || '<div class="bags-empty">还没有箱包。加一个，把行李按箱分一分，顺便看重量。</div>') + "</div>" +
+      bagFormHtml() + addBtn +
+      '<p class="bags-tip">重量 = 单件克重 × 数量，缺省 0 不计；已备项也计入。</p>' +
+    "</aside>";
   }
 
   /* ---------------- B8：导出、场景与隐藏已备 ---------------- */
   function exportPanelHtml() {
     return '<div class="export-panel">' +
+      '<span class="ex-lab">导出当前' + (P.tab === "packing" ? "行李清单" : "行前待办") + "</span>" +
       '<button class="pbtn sm ghost" data-act="export-print">打印</button>' +
       '<button class="pbtn sm ghost" data-act="export-md">下载 Markdown</button>' +
       '<button class="pbtn sm ghost" data-act="export-csv">下载 CSV</button>' +
@@ -418,43 +459,51 @@
     }).join("");
 
     root.innerHTML = '<div class="zx-page zx-lists" data-page="lists">' +
-      '<header class="pg-head"><div class="pg-title"><h2>清单</h2>' +
-      '<p class="pg-sub">已备 ' + pg.done + "/" + pg.total + " · " + pg.pct + "%</p></div>" +
-      '<div class="pg-acts">' +
-        '<select id="lists-scene" class="lists-scene" aria-label="生成场景">' + sceneOpts + "</select>" +
-        '<button class="pbtn primary" data-act="generate"' + (P.generating ? " disabled" : "") + ">" +
-          (P.generating ? "生成中…" : "智能生成初稿") + "</button>" +
-        '<button class="pbtn ghost" data-act="export-toggle">导出 ▾</button>' +
-        '<button class="pbtn ghost" data-act="clear-done">' + (P.armedClear ? "再点一次清空" : "清空已完成") + "</button>" +
-      "</div></header>" +
-      (P.exportOpen ? exportPanelHtml() : "") +
-      '<div class="lists-bar">' +
-        '<div class="lists-tabs" role="tablist" aria-label="清单类型">' +
-          '<button class="ltab' + (kind === "packing" ? " on" : "") + '" role="tab" aria-selected="' +
-            (kind === "packing" ? "true" : "false") + '" data-act="switch-tab" data-tab="packing">行李清单 <i>' +
-            pp.done + "/" + pp.total + "</i></button>" +
-          '<button class="ltab' + (kind === "todo" ? " on" : "") + '" role="tab" aria-selected="' +
-            (kind === "todo" ? "true" : "false") + '" data-act="switch-tab" data-tab="todo">行前待办 <i>' +
-            tp.done + "/" + tp.total + "</i></button>" +
+      '<header class="pg-bar">' +
+        '<div class="pg-lead">' +
+          "<h2>清单</h2>" +
+          '<div class="lists-tabs" role="tablist" aria-label="清单类型">' +
+            '<button class="ltab' + (kind === "packing" ? " on" : "") + '" role="tab" aria-selected="' +
+              (kind === "packing" ? "true" : "false") + '" data-act="switch-tab" data-tab="packing">行李清单 <i>' +
+              pp.done + "/" + pp.total + "</i></button>" +
+            '<button class="ltab' + (kind === "todo" ? " on" : "") + '" role="tab" aria-selected="' +
+              (kind === "todo" ? "true" : "false") + '" data-act="switch-tab" data-tab="todo">行前待办 <i>' +
+              tp.done + "/" + tp.total + "</i></button>" +
+          "</div>" +
         "</div>" +
+        '<div class="pg-acts">' +
+          '<select id="lists-scene" class="lists-scene" aria-label="生成场景">' + sceneOpts + "</select>" +
+          '<button class="pbtn ghost" data-act="tpl-toggle">模板 ▾</button>' +
+          '<button class="pbtn ghost" data-act="export-toggle">导出 ▾</button>' +
+          '<button class="pbtn ghost" data-act="clear-done">' + (P.armedClear ? "再点一次清空" : "清空已完成") + "</button>" +
+          '<button class="pbtn primary" data-act="generate"' + (P.generating ? " disabled" : "") + ">" +
+            (P.generating ? "生成中…" : "智能生成初稿") + "</button>" +
+        "</div>" +
+      "</header>" +
+      (P.exportOpen ? exportPanelHtml() : "") +
+      (P.tplOpen ? tplPanelHtml(kind) : "") +
+      '<div class="lists-toolbar">' +
+        '<div class="lp-sum"><span>已备 <b>' + pg.done + "/" + pg.total + "</b> · " + pg.pct + "%</span>" +
+          '<span class="lists-progress" aria-hidden="true"><i style="width:' + pg.pct + '%"></i></span></div>' +
         '<label class="hide-done"><input type="checkbox" id="lists-hide-done"' + (P.hideDone ? " checked" : "") +
           "> 隐藏已备" +
           (P.hideDone && hiddenCount ? '<span class="hide-n">已隐藏 ' + hiddenCount + " 项</span>" : "") +
         "</label>" +
-        '<button class="pbtn ghost tpl-btn" data-act="tpl-toggle">模板 ▾</button>' +
       "</div>" +
-      (P.tplOpen ? tplPanelHtml(kind) : "") +
-      '<div class="lists-progress" aria-hidden="true"><i style="width:' + pg.pct + '%"></i></div>' +
-      bagsBarHtml() +
-      '<form class="lists-add" id="lists-add-form" novalidate>' +
-        '<span class="ca-lab">快速添加</span>' +
-        '<input id="lists-add-text" maxlength="60" placeholder="添加一项，回车保存" autocomplete="off" aria-label="添加一项">' +
-        '<select id="lists-add-cat" aria-label="分类">' + cats.map(function (c) {
-          return "<option" + (c === curCat ? " selected" : "") + ">" + c + "</option>";
-        }).join("") + "</select>" +
-        '<button class="pbtn primary" type="submit">添加</button>' +
-      "</form>" +
-      '<section class="pg-card lists-card">' + groupsHtml(kind) + "</section>" +
+      '<div class="lists-layout' + (kind === "packing" ? "" : " solo") + '">' +
+        '<div class="lists-main">' +
+          '<form class="lists-add" id="lists-add-form" novalidate>' +
+            '<span class="ca-lab">快速添加</span>' +
+            '<input id="lists-add-text" maxlength="60" placeholder="添加一项，回车保存" autocomplete="off" aria-label="添加一项">' +
+            '<select id="lists-add-cat" aria-label="分类">' + cats.map(function (c) {
+              return "<option" + (c === curCat ? " selected" : "") + ">" + c + "</option>";
+            }).join("") + "</select>" +
+            '<button class="pbtn primary sm" type="submit">添加</button>' +
+          "</form>" +
+          '<div class="li-board" data-kind="' + kind + '">' + groupsHtml(kind) + "</div>" +
+        "</div>" +
+        bagsRailHtml() +
+      "</div>" +
       '<p class="pg-foot">带「推荐」的是按天数、天气与行程生成的初稿，可改可删；' +
       "清单只做提醒，不联网核验证件 / 票务，也不代表已预订任何服务。重量按全部条目估算（含已备），" +
       "单件克重 × 数量，缺省 0 不估算。</p>" +

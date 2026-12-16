@@ -1,4 +1,5 @@
-/* 智行 · 交通页：城际 booking + 市内三层继承（整趟 / 当天 / 单段）+ 酒店往返段。
+/* 智行 · 交通页：城际 booking 卡片网格 + 市内三层继承（整趟 / 当天 / 单段）+ 酒店往返段。
+ * 布局参考 TREK Transports：页头条 + 响应式卡片网格 + 按天分段。
  * 通过 window.ZX 读写工作台状态，不直接碰 planner.js 的私有变量。
  */
 (function () {
@@ -9,10 +10,6 @@
   function S() { return window.ZX.S; }
   function esc(s) { return window.ZX.esc(s); }
   function money(n) { return window.ZX.money(n); }
-  function numText(n) {
-    var v = Number(n) || 0;
-    return Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(2);
-  }
   function list(n) { return Array.prototype.slice.call(n || []); }
 
   var KIND_LABEL = { "in": "去程", "out": "返程", "x": "城际" };
@@ -63,12 +60,39 @@
     return { total: list.length, counts: counts, price: price };
   }
 
-  /* ---------------- 城际卡片 ---------------- */
+  /* ---------------- 图标与色调 ---------------- */
+  function modeIcon(mode) {
+    var m = String(mode || "");
+    if (/飞机|航班/.test(m)) {
+      return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L3 10.6l6 2.3 2.3 6L21 3z"></path></svg>';
+    }
+    if (/高铁|动车|火车|地铁/.test(m)) {
+      return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="12" rx="3"></rect><path d="M5 10h14M8 20l2-3M16 20l-2-3"></path><circle cx="9" cy="13" r=".8" fill="currentColor"></circle><circle cx="15" cy="13" r=".8" fill="currentColor"></circle></svg>';
+    }
+    if (/汽车|大巴|公交|自驾/.test(m)) {
+      return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="3"></rect><path d="M4 11h16M7 19v-3M17 19v-3"></path></svg>';
+    }
+    if (/轮渡|船/.test(m)) {
+      return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l2-6h12l2 6M12 9V4M7 19c1.7 1.2 3.3 1.2 5 0 1.7 1.2 3.3 1.2 5 0"></path></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18.5" r="2"></circle><circle cx="19" cy="5.5" r="2"></circle><path d="M7 18.5h5a3.5 3.5 0 0 0 3.5-3.5V9A3.5 3.5 0 0 1 17 5.5"></path></svg>';
+  }
+  function modeTone(mode, kind) {
+    var m = String(mode || "");
+    if (/飞机|航班/.test(m)) { return "m-flight"; }
+    if (/高铁|动车|火车/.test(m)) { return "m-train"; }
+    if (/汽车|大巴/.test(m)) { return "m-bus"; }
+    if (/轮渡|船/.test(m)) { return "m-ship"; }
+    if (kind === "in" || kind === "out") { return "m-train"; }
+    return "m-other";
+  }
+
+  /* ---------------- 城际卡片（TREK 式：路线 + 字段网格 + 底部票价/操作） ---------------- */
   function segmentHtml(b) {
     var segs = b.segments || [];
     if (!segs.length) { return ""; }
-    return '<div class="bk-segs">' + segs.map(function (sg) {
-      return '<span class="bk-seg">' + esc(sg.from || "?") + " " +
+    return '<div class="tp-segs">' + segs.map(function (sg) {
+      return '<span class="tp-seg">' + esc(sg.from || "?") + " " +
         esc(sg.depart || "—") + " → " + esc(sg.to || "?") + " " +
         esc(sg.arrive || "—") + (sg.code ? " · " + esc(sg.code) : "") + "</span>";
     }).join("") + "</div>";
@@ -83,59 +107,80 @@
     return (text || "城际交通").slice(0, 40);
   }
 
+  function dateLine(b) {
+    var d = dayOf(b.day);
+    var date = b.depart_date || (d && d.date) || "";
+    var bits = [];
+    if (b.day) { bits.push("D" + b.day); }
+    if (date) { bits.push(String(date).slice(5)); }
+    if (d && d.weekday) { bits.push(d.weekday); }
+    return bits.join(" · ") || "—";
+  }
+
+  function fieldHtml(label, val, empty) {
+    return '<div class="tp-f' + (empty ? " empty" : "") + '"><span>' + label + "</span><b>" +
+      esc(val || "—") + "</b></div>";
+  }
+
   function bookingCardHtml(b) {
     var id = b.id;
     var st = b.status || "todo";
-    var time = (b.depart || b.arrive)
-      ? esc(b.depart || "—") + "–" + esc(b.arrive || "—")
-      : "时刻未填";
-    var from = b.from || "—";
-    var to = b.to || "—";
-    var meta = [];
-    if (b.seat) { meta.push("座位 " + esc(b.seat)); }
-    if ((b.travelers || []).length) { meta.push("旅客 " + b.travelers.length + " 人"); }
-    if ((b.files || []).length) { meta.push("附件 " + b.files.length); }
-    if (b.confirm) { meta.push("确认号 " + esc(b.confirm)); }
+    var from = b.from || "";
+    var to = b.to || "";
+    var dep = b.depart || "";
+    var arr = b.arrive || "";
+    var travelers = (b.travelers || []).join("、");
+    var tone = modeTone(b.mode, b.kind);
+    var kindLabel = KIND_LABEL[b.kind] || "城际";
+    var modeLabel = b.mode || "交通";
 
     var cost = costOfBooking(id);
     var costHtml = "";
     if (cost) {
-      costHtml = '<button class="bk-cost-link" data-act="goto-cost" data-id="' + esc(id) +
+      costHtml = '<div class="tp-costrow"><button class="tp-cost-link" data-act="goto-cost" data-id="' + esc(id) +
         '">已记支出 ' + money(cost.amount) + "（来自预订）→ 去费用页看</button>";
       if (Number(cost.amount) !== Number(b.price)) {
-        costHtml += '<span class="bk-cost-diff">票价 ' + money(b.price) + "</span>";
+        costHtml += '<span class="tp-cost-diff">票价 ' + money(b.price) + "</span>";
       }
+      costHtml += "</div>";
     } else if (Number(b.price) > 0) {
-      costHtml = '<button class="pbtn sm" data-act="record-cost" data-id="' + esc(id) +
-        '">记为实际支出 ' + money(b.price) + "</button>";
+      costHtml = '<div class="tp-costrow"><button class="pbtn sm" data-act="record-cost" data-id="' + esc(id) +
+        '">记为实际支出 ' + money(b.price) + "</button></div>";
     }
 
-    return '<article class="bk-item s-' + esc(st) + '" data-bk-card="' + esc(id) +
+    return '<article class="tp-card ' + tone + " s-" + esc(st) + '" data-bk-card="' + esc(id) +
       '" data-focus-key="bk:' + esc(id) + '" tabindex="0" role="group" aria-label="' +
-      esc((KIND_LABEL[b.kind] || "城际") + " " + from + " 到 " + to) + '">' +
-      '<div class="bk-when"><span class="bk-dnum">D' + esc(b.day || 1) + "</span>" +
-        "<small>" + esc(dayLabel(b.day).replace(/^D\d+\s?/, "")) + "</small></div>" +
-      '<div class="bk-body">' +
-        '<div class="bk-head">' +
-          '<span class="bk-kind">' + esc(KIND_LABEL[b.kind] || "城际") + "</span>" +
-          '<span class="bk-mode">' + esc(b.mode || "交通") + "</span>" +
-          '<b class="bk-routerow">' + esc(from) + " → " + esc(to) + "</b>" +
-          '<span class="bk-time">' + time + "</span>" +
-          '<span class="bk-status ' + esc(st) + '">' + esc(STATUS_LABEL[st] || "未订") + "</span>" +
-          '<span class="bk-price' + (Number(b.price) > 0 ? "" : " empty") + '">' +
-            (Number(b.price) > 0 ? money(b.price) : "票价未填") + "</span>" +
-        "</div>" +
-        (b.code || meta.length
-          ? '<div class="bk-meta">' + (b.code ? "<b>" + esc(b.code) + "</b>" : "") +
-            (meta.length ? "<span>" + meta.join(" · ") + "</span>" : "") + "</div>"
-          : "") +
-        segmentHtml(b) +
-        (costHtml ? '<div class="bk-costrow">' + costHtml + "</div>" : "") +
+      esc(kindLabel + " " + (from || "—") + " 到 " + (to || "—")) + '">' +
+      '<div class="tp-top">' +
+        '<span class="tp-ic" aria-hidden="true">' + modeIcon(b.mode) + "</span>" +
+        '<span class="tp-kind">' + esc(kindLabel) + "</span>" +
+        '<span class="tp-mode">' + esc(modeLabel) + "</span>" +
+        (b.code ? '<span class="tp-code">' + esc(b.code) + "</span>" : "") +
+        '<span class="tp-status ' + esc(st) + '">' + esc(STATUS_LABEL[st] || "未订") + "</span>" +
       "</div>" +
-      '<div class="bk-ops">' +
-        '<button class="pbtn ghost sm" data-act="edit-booking" data-id="' + esc(id) + '">编辑</button>' +
-        '<button class="pbtn ghost sm danger" data-act="del-booking" data-id="' + esc(id) + '">' +
-          (P.armedDel === id ? "再点一次删除" : "删除") + "</button>" +
+      '<div class="tp-route">' +
+        '<div class="tp-end from"><b>' + esc(from || "出发地") + "</b>" +
+          '<small' + (dep ? "" : ' class="empty"') + ">" + esc(dep || "时刻未填") + "</small></div>" +
+        '<span class="tp-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"></path></svg></span>' +
+        '<div class="tp-end to"><b>' + esc(to || "目的地") + "</b>" +
+          '<small' + (arr ? "" : ' class="empty"') + ">" + esc(arr || (dep ? "到达未填" : "—")) + "</small></div>" +
+      "</div>" +
+      '<div class="tp-fields">' +
+        fieldHtml("日期 / 天", dateLine(b), false) +
+        fieldHtml("座位", b.seat, !b.seat) +
+        fieldHtml("确认号", b.confirm, !b.confirm) +
+        fieldHtml("旅客", travelers || ((b.travelers || []).length ? b.travelers.length + " 人" : ""), !travelers) +
+      "</div>" +
+      segmentHtml(b) +
+      costHtml +
+      '<div class="tp-foot">' +
+        '<span class="tp-price' + (Number(b.price) > 0 ? "" : " empty") + '">' +
+          (Number(b.price) > 0 ? money(b.price) : "票价未填") + "</span>" +
+        '<span class="tp-ops">' +
+          '<button class="tp-op" data-act="edit-booking" data-id="' + esc(id) + '">编辑</button>' +
+          '<button class="tp-op danger' + (P.armedDel === id ? " armed" : "") + '" data-act="del-booking" data-id="' + esc(id) + '">' +
+            (P.armedDel === id ? "再点一次删除" : "删除") + "</button>" +
+        "</span>" +
       "</div>" +
     "</article>";
   }
@@ -144,9 +189,6 @@
     var bs = bookingsSorted();
     var hasIn = bs.some(function (b) { return b.kind === "in"; });
     var hasOut = bs.some(function (b) { return b.kind === "out"; });
-    var addBtns = "";
-    if (!hasIn) { addBtns += '<button class="pbtn ghost sm" data-act="new-booking" data-kind="in">＋ 去程</button>'; }
-    if (!hasOut) { addBtns += '<button class="pbtn ghost sm" data-act="new-booking" data-kind="out">＋ 返程</button>'; }
     var body;
     if (!bs.length) {
       body = '<div class="pg-empty-blk">' +
@@ -157,14 +199,20 @@
           '<button class="pbtn sm" data-act="new-booking" data-kind="out">＋ 返程</button>' +
         "</div></div>";
     } else {
-      body = bs.map(bookingCardHtml).join("");
+      var nextKind = !hasIn ? "in" : (!hasOut ? "out" : "x");
+      var nextLabel = nextKind === "in" ? "加去程" : nextKind === "out" ? "加返程" : "加城际段";
+      body = bs.map(bookingCardHtml).join("") +
+        '<button class="tp-add" data-act="new-booking" data-kind="' + nextKind + '">' +
+          "<b>＋</b><span>" + nextLabel + "</span><small>" +
+          (nextKind === "x" ? "多城 / 中途一段" : "填车次与起讫，并进按天时间轴") + "</small>" +
+        "</button>";
     }
-    return '<section class="pg-card" data-section="intercity">' +
-      '<div class="pg-sec-head"><h3>城际交通</h3><div class="pg-sec-acts">' + addBtns + "</div></div>" +
-      body + "</section>";
+    return '<section class="tp-sec" data-section="intercity">' +
+      '<div class="sec-head"><div class="sec-title"><h3>城际交通</h3><span>' + bs.length + " 段</span></div></div>" +
+      '<div class="tp-grid">' + body + "</div></section>";
   }
 
-  /* ---------------- 市内交通 ---------------- */
+  /* ---------------- 市内交通（三层继承） ---------------- */
   function modeButtons(kind, active, attrs) {
     var html = "";
     if (kind === "day") {
@@ -196,16 +244,16 @@
       return est ? '<i class="est">估</i>' : "路线";
     }
     var parts = [
-      { label: "住处（" + name + "）→ 首站", leg: hl.to_first, key: "hotel:" + day.index + ":in" },
-      { label: "末站 → 住处（" + name + "）", leg: hl.from_last, key: "hotel:" + day.index + ":out" }
+      { label: "住处 → 首站", tip: "从「" + name + "」到当天第一站", leg: hl.to_first },
+      { label: "末站 → 住处", tip: "从当天最后一站回「" + name + "」", leg: hl.from_last }
     ].filter(function (x) { return x.leg; });
     return parts.map(function (x, i) {
       return '<tr data-thotel="' + day.index + '"' + (i === 0 ? ' data-focus-key="hotel:' + day.index + '"' : "") + ">" +
-        '<td class="lt-name">' + esc(x.label) + "</td>" +
-        '<td>' + selectHtml("hotel", day.index, hcur, 'data-sel="hotel" data-day="' + day.index + '"') + "</td>" +
-        "<td>" + (x.leg.min || 0) + " 分</td>" +
-        "<td>" + (x.leg.km || 0) + " km</td>" +
-        "<td>" + srcOf(x.leg) + "</td></tr>";
+        '<td class="lt-name" title="' + esc(x.tip) + '">' + esc(x.label) + "</td>" +
+        "<td>" + selectHtml("hotel", day.index, hcur, 'data-sel="hotel" data-day="' + day.index + '"') + "</td>" +
+        '<td class="lt-num">' + (x.leg.min || 0) + " 分</td>" +
+        '<td class="lt-num">' + (x.leg.km || 0) + " km</td>" +
+        '<td class="lt-src">' + srcOf(x.leg) + "</td></tr>";
     }).join("");
   }
 
@@ -222,9 +270,9 @@
           '<td class="lt-name">' + esc(prev.name || "上一站") + " → " + esc(it.name || "") + "</td>" +
           "<td>" + selectHtml("leg", day.index, cur, 'data-sel="leg" data-day="' + day.index +
             '" data-seq="' + r.it.seq + '"') + "</td>" +
-          "<td>" + (it.transit_min || 0) + " 分</td>" +
-          "<td>" + (it.transit_km || 0) + " km</td>" +
-          "<td>" + (it.transit_estimated ? '<i class="est">估</i>' : "路线") + "</td></tr>";
+          '<td class="lt-num">' + (it.transit_min || 0) + " 分</td>" +
+          '<td class="lt-num">' + (it.transit_km || 0) + " km</td>" +
+          '<td class="lt-src">' + (it.transit_estimated ? '<i class="est">估</i>' : "路线") + "</td></tr>";
       }
       prev = it;
     });
@@ -234,44 +282,46 @@
   function dayBlockHtml(day) {
     var own = (day.transportation || "").trim();
     var mode = ZX.dayMode(day);
-    var head = '<button class="tday-chev" aria-label="折叠这天" aria-expanded="true">▾</button>' +
-      '<div class="tday-title"><b class="bk-dnum">D' + day.index + "</b>" +
-      '<span class="ddate">' + esc(String(day.date || "").slice(5)) + " " + esc(day.weekday || "") + "</span>" +
-      '<span class="tday-cur">当天：' + esc(mode) + "（" + (own ? "本天单独设" : "继承整趟") + "）</span></div>";
-
+    var dn = ((Number(day.index) - 1) % 4) + 1;
     var hotel = day.hotel_leg ? hotelRows(day, day.hotel_leg) : "";
     var spots = spotLegRows(day);
-    var table = "";
-    if (hotel || spots) {
-      table = '<table class="leg-table"><thead><tr><th>路段</th><th>方式</th><th>用时</th><th>里程</th><th>来源</th></tr></thead>' +
-        "<tbody>" + hotel + spots + "</tbody></table>";
-    } else {
-      table = '<div class="tday-empty">这天没有需要通勤的路段（先加景点或住宿）</div>';
-    }
+    var body = hotel || spots
+      ? '<table class="leg-table"><thead><tr><th>路段</th><th>方式</th><th class="lt-num">用时</th>' +
+        '<th class="lt-num">里程</th><th class="lt-src">来源</th></tr></thead>' +
+        "<tbody>" + hotel + spots + "</tbody></table>"
+      : '<div class="tday-empty">这天没有需要通勤的路段（先加景点或住宿）</div>';
 
-    return '<section class="tday" data-tday="' + day.index + '" data-focus-key="day:' + day.index + '">' +
-      '<div class="tday-head">' + head + "</div>" +
-      '<div class="tday-body">' +
-        '<div class="tday-modes"><span class="lab">当天方式</span><div class="seg-btns">' +
+    return '<section class="tp-day" data-tday="' + day.index + '" data-focus-key="day:' + day.index + '">' +
+      '<div class="tp-day-head">' +
+        '<div class="tp-day-title">' +
+          '<span class="dnum' + (dn > 1 ? " d" + dn : "") + '">D' + day.index + "</span>" +
+          '<span class="tp-day-date">' + esc(String(day.date || "").slice(5)) +
+            (day.weekday ? " " + esc(day.weekday) : "") + "</span>" +
+          '<span class="tp-day-cur">当天 <b>' + esc(mode) + "</b> · " + (own ? "本天单独设" : "继承整趟") + "</span>" +
+        "</div>" +
+        '<div class="seg-btns">' +
           modeButtons("day", own, ' data-act="set-day-mode" data-day="' + day.index + '"' + (P.busy ? " disabled" : "")) +
-        "</div></div>" + table +
-      "</div></section>";
+        "</div>" +
+      "</div>" +
+      '<div class="tp-day-body">' + body + "</div>" +
+    "</section>";
   }
 
   function localHtml() {
     var p = plan();
-    var defaults = '<div class="tt-default" data-ttrip data-focus-key="trip">' +
-      '<div class="tt-left"><b>整趟默认</b><small>未单独指定的天与路段都跟这里</small></div>' +
+    var defaults = '<div class="tp-default" data-ttrip data-focus-key="trip">' +
+      '<div class="tp-def-lab"><b>整趟默认</b><small>没单独指定的天与路段都跟这里</small></div>' +
       '<div class="seg-btns">' +
         modeButtons("trip", ZX.tripMode(), ' data-act="set-trip-mode"' + (P.busy ? " disabled" : "")) +
       "</div></div>";
     var days = list(p.days).map(dayBlockHtml).join("");
-    return '<section class="pg-card" data-section="local">' +
-      '<div class="pg-sec-head"><h3>市内交通（每天怎么走）</h3></div>' +
-      defaults + days +
+    return '<section class="tp-local" data-section="local">' +
+      '<div class="sec-head"><div class="sec-title"><h3>市内交通</h3><span>每天怎么走 · 三段继承</span></div></div>' +
+      defaults +
+      '<div class="tday-list">' + days + "</div>" +
       '<p class="pg-foot">步行 / 自驾 / 打车走真实路网（OSRM）；公交 / 地铁为按速度估算并标「估」；' +
       "城际票价是你填写的记录，不代表已下单。</p>" +
-      "</section>";
+    "</section>";
   }
 
   function render() {
@@ -290,23 +340,20 @@
       ic.counts.todo + " · 已取消 " + ic.counts.cancelled + "，票价合计 " + money(ic.price) +
       "，已取消不计）· 市内默认 " + esc(ZX.tripMode()) + " · 市内预估 " + money(s.transport_cost || 0);
 
-    root.innerHTML = '<div class="zx-page" data-page="transport">' +
-      '<header class="pg-head"><div class="pg-title"><h2>交通</h2>' +
-      '<p class="pg-sub">' + sub + "</p></div>" +
-      '<div class="pg-acts">' +
-        '<span class="pg-hint">粘贴 12306 / 机票确认短信或邮件文字，我帮你填成城际段</span>' +
-        '<button class="pbtn ghost" data-act="import-sms">从确认短信导入</button>' +
-        '<button class="pbtn primary" data-act="new-booking" data-kind="x">＋ 城际段</button>' +
-      "</div></header>" +
+    root.innerHTML = '<div class="zx-page zx-transport" data-page="transport">' +
+      '<header class="pg-bar">' +
+        '<div class="pg-lead"><div class="pg-title"><h2>交通</h2>' +
+        '<p class="pg-sub">' + sub + "</p></div></div>" +
+        '<div class="pg-acts">' +
+          '<span class="pg-hint">粘贴 12306 / 机票确认短信或邮件文字，我帮你填成城际段</span>' +
+          '<button class="pbtn ghost" data-act="import-sms">从确认短信导入</button>' +
+          '<button class="pbtn primary" data-act="new-booking" data-kind="x">＋ 城际段</button>' +
+        "</div>" +
+      "</header>" +
       intercityHtml() + localHtml() +
       "</div>";
 
     consumeFocus(root);
-    paintArmed();
-  }
-
-  function paintArmed() {
-    /* 删除按钮的「再点一次」文案已在渲染里处理，这里只管焦点高亮 */
   }
 
   function consumeFocus(root) {
