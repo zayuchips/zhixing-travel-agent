@@ -15,36 +15,71 @@
 
 <!-- ============ 登录 ============ -->
 <div id="auth" class="auth">
-  <div class="auth-shell">
-    <div class="auth-card">
-      <div class="auth-brand">
-        <span class="logo">智</span>
-        <div><h1>智行</h1><p>说一句，排完一趟旅行</p></div>
-      </div>
-      <div class="auth-tabs">
-        <button class="atab active" data-tab="login">登录</button>
-        <button class="atab" data-tab="register">注册</button>
-      </div>
-      <form id="auth-form" autocomplete="off">
-        <label>用户名<input id="username" name="username" placeholder="给自己起个名字" maxlength="24" required></label>
-        <label>密码<input id="password" name="password" type="password" placeholder="至少 4 位" maxlength="64" required></label>
-        <button class="primary" type="submit" id="auth-submit">登录</button>
-        <p class="hint" id="auth-msg">体验账号 <b>demo / demo1234</b></p>
-      </form>
+  <section class="auth-hero" aria-hidden="true">
+    <div class="auth-aurora auth-aurora-a"></div>
+    <div class="auth-aurora auth-aurora-b"></div>
+    <div class="auth-aurora auth-aurora-c"></div>
+    <div class="auth-stars" id="auth-stars"></div>
+    <canvas id="auth-world" class="auth-world"></canvas>
+    <div class="auth-hero-in">
+      <div class="auth-logo"><span class="logo-mark">智</span><b>智行</b></div>
+      <h2 class="auth-slogan">你的旅行。你的计划。</h2>
+      <p class="auth-desc">说一句，排完一趟行程，地图、预算和清单都在一处。</p>
     </div>
-    <aside class="auth-preview" aria-hidden="true">
-      <p class="ap-kicker">成都 · 5 天</p>
-      <h3 class="ap-title">一句话，排成能走的行程</h3>
-      <div class="ap-card ap-day">
-        <div class="ap-day-head"><span class="dnum">D1</span><span>12-07 周一 · 阴 9–14°</span></div>
-        <div class="ap-spot"><i style="background:#2e8e8e"></i><div><b>人民公园</b><small>09:00–11:10 · 喝茶</small></div></div>
-        <div class="ap-spot"><i style="background:#c9762b"></i><div><b>姜母鸭午饭</b><small>11:40 · ¥68</small></div></div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-mobile-brand"><span class="logo-mark">智</span><b>智行</b></div>
+    <div class="auth-box">
+      <div class="auth-card">
+        <h1 class="auth-title" id="auth-heading">登录</h1>
+        <p class="auth-sub" id="auth-subheading">欢迎回来</p>
+        <form id="auth-form" autocomplete="off" novalidate>
+          <label class="auth-field" for="username">
+            <span class="af-label">用户名</span>
+            <span class="af-box">
+              <span class="af-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg></span>
+              <input id="username" name="username" placeholder="给自己起个名字" maxlength="24" autocomplete="username" required>
+            </span>
+          </label>
+          <label class="auth-field" for="password">
+            <span class="af-label">密码</span>
+            <span class="af-box">
+              <span class="af-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></span>
+              <input id="password" name="password" type="password" placeholder="至少 4 位" maxlength="64" autocomplete="current-password" required>
+              <button type="button" class="af-eye" id="pwd-eye" aria-label="显示密码" title="显示密码">
+                <svg class="eye-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
+                <svg class="eye-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"></path><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.9A17 17 0 0 0 2 12s3.6 6.5 10 6.5a9.7 9.7 0 0 0 4-.8"></path></svg>
+              </button>
+            </span>
+          </label>
+          <div class="auth-row">
+            <label class="auth-remember"><input type="checkbox" id="auth-remember"><span class="auth-switch" aria-hidden="true"></span>记住我</label>
+            <button type="button" class="auth-link" id="auth-switch">没有账号？去注册</button>
+          </div>
+          <button class="auth-submit" type="submit" id="auth-submit">
+            <span class="as-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4z"></path></svg></span>
+            <span id="auth-submit-label">登录</span>
+          </button>
+          <div class="auth-msg" id="auth-msg" role="alert"></div>
+        </form>
       </div>
-      <div class="ap-card ap-trip">
-        <span class="ap-badge">去程</span><b>G1 广州南 → 成都东</b><span>08:00–14:30</span>
-      </div>
-      <div class="ap-bar"><i></i></div>
-    </aside>
+      <button class="auth-demo" type="button" id="auth-demo">
+        <span class="as-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4z"></path></svg></span>
+        试用演示 —— 无需注册
+      </button>
+    </div>
+  </section>
+
+  <div class="takeoff" id="takeoff" hidden>
+    <canvas class="takeoff-world" id="takeoff-world" aria-hidden="true"></canvas>
+    <div class="takeoff-aurora takeoff-aurora-a"></div>
+    <div class="takeoff-aurora takeoff-aurora-b"></div>
+    <div class="takeoff-mark">
+      <div class="takeoff-brand"><span class="logo-mark">智</span><b>智行</b></div>
+      <p>你的旅行。你的计划。</p>
+    </div>
+    <div class="takeoff-veil"></div>
   </div>
 </div>
 
@@ -52,13 +87,15 @@
 <div id="app" class="app hidden">
 
   <header class="topbar">
-    <button class="tb-icon" id="btn-trips" title="历史行程" aria-label="历史行程">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
-    </button>
-    <div class="tb-brand"><span class="logo">智</span></div>
-    <div class="tb-title">
-      <b id="trip-title">还没有行程</b>
-      <span id="trip-sub">在下面说一句，我来排</span>
+    <div class="tb-left">
+      <button class="tb-icon" id="btn-trips" title="历史行程" aria-label="历史行程">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
+      </button>
+      <div class="tb-brand"><span class="logo">智</span></div>
+      <div class="tb-title">
+        <b id="trip-title">还没有行程</b>
+        <span id="trip-sub">在下面说一句，我来排</span>
+      </div>
     </div>
     <nav class="top-tabs" id="top-tabs" role="tablist" aria-label="工作区">
       <button class="tt-tab on" role="tab" data-tab="plan" aria-selected="true" aria-controls="tab-plan">行程</button>
@@ -228,6 +265,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="/static/world.js"></script>
 <script src="/static/planner.js"></script>
 <script src="/static/page-transport.js"></script>
 <script src="/static/page-costs.js"></script>

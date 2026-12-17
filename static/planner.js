@@ -162,18 +162,103 @@
   }
 
   /* ---------------- 登录 ---------------- */
+  var authMode = "login";
+  var authWorld = null;
+  var takeoffWorld = null;
+
+  function initStars() {
+    var box = $("auth-stars");
+    if (!box || box.childNodes.length) { return; }
+    var stars = [
+      [6, 12, 1, .30, 0], [11, 68, 2, .22, 1.4], [17, 34, 1, .35, 2.6], [22, 84, 1, .25, .7],
+      [28, 19, 2, .20, 3.1], [33, 57, 1, .32, 1.9], [39, 91, 1, .24, 2.2], [46, 8, 1, .28, .4],
+      [52, 73, 2, .18, 3.6], [58, 42, 1, .30, 1.1], [64, 88, 1, .26, 2.9], [71, 26, 1, .22, .9],
+      [77, 63, 1, .30, 3.3], [83, 15, 2, .20, 1.7], [88, 79, 1, .27, 2.4], [93, 48, 1, .23, .2]
+    ];
+    stars.forEach(function (st) {
+      var el = document.createElement("span");
+      el.className = "auth-star";
+      el.style.width = st[2] + "px";
+      el.style.height = st[2] + "px";
+      el.style.opacity = String(st[3]);
+      el.style.top = st[0] + "%";
+      el.style.left = st[1] + "%";
+      el.style.animationDelay = st[4] + "s";
+      box.appendChild(el);
+    });
+  }
+
+  function initRemember() {
+    var saved = "";
+    try { saved = localStorage.getItem("zx-remember-user") || ""; } catch (e) { saved = ""; }
+    if (saved) {
+      $("username").value = saved;
+      $("auth-remember").checked = true;
+    }
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode === "register" ? "register" : "login";
+    var isLogin = authMode === "login";
+    $("auth-heading").textContent = isLogin ? "登录" : "注册";
+    $("auth-subheading").textContent = isLogin ? "欢迎回来" : "起个名字，开始排第一趟行程";
+    $("auth-submit-label").textContent = isLogin ? "登录" : "注册并登录";
+    $("auth-switch").textContent = isLogin ? "没有账号？去注册" : "已有账号？去登录";
+    $("password").setAttribute("autocomplete", isLogin ? "current-password" : "new-password");
+    $("auth-msg").textContent = "";
+    $("auth-msg").classList.remove("ok");
+  }
+
+  function rememberIfAsked() {
+    try {
+      if ($("auth-remember").checked) {
+        localStorage.setItem("zx-remember-user", $("username").value.trim());
+      } else {
+        localStorage.removeItem("zx-remember-user");
+      }
+    } catch (e) { /* 隐私模式下忽略 */ }
+  }
+
+  /* 登录成功后的起飞动画：点阵世界全部点亮 → 标记浮现 → 渐白交给工作台 */
+  function playTakeoff() {
+    if (authWorld) { authWorld.destroy(); authWorld = null; }
+    var overlay = $("takeoff");
+    overlay.hidden = false;
+    if (window.ZXWorld) {
+      takeoffWorld = window.ZXWorld.create($("takeoff-world"), { takeoff: true });
+    }
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function () {
+      overlay.hidden = true;
+      if (takeoffWorld) { takeoffWorld.destroy(); takeoffWorld = null; }
+      enterApp();
+    }, reduced ? 200 : 2600);
+  }
+
   function initAuth() {
-    var mode = "login";
-    $$(".atab").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        $$(".atab").forEach(function (b) { b.classList.remove("active"); });
-        btn.classList.add("active");
-        mode = btn.dataset.tab;
-        $("auth-submit").textContent = mode === "login" ? "登录" : "注册";
-        $("auth-msg").innerHTML = mode === "login"
-          ? '体验账号 <b>demo / demo1234</b>'
-          : '注册后会自动登录';
-      });
+    initStars();
+    initRemember();
+    setAuthMode("login");
+    if (window.ZXWorld && $("auth-world")) {
+      authWorld = window.ZXWorld.create($("auth-world"), { takeoff: false });
+    }
+
+    $("auth-switch").addEventListener("click", function () {
+      setAuthMode(authMode === "login" ? "register" : "login");
+    });
+    $("pwd-eye").addEventListener("click", function () {
+      var input = $("password");
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      this.classList.toggle("on", show);
+      this.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+      this.title = show ? "隐藏密码" : "显示密码";
+    });
+    $("auth-form").addEventListener("input", function () {
+      if ($("auth-msg").textContent) {
+        $("auth-msg").textContent = "";
+        $("auth-msg").classList.remove("ok");
+      }
     });
 
     $("auth-form").addEventListener("submit", function (e) {
@@ -182,21 +267,41 @@
       var p = $("password").value;
       if (!u || !p) { $("auth-msg").textContent = "用户名和密码都要填"; return; }
       $("auth-submit").disabled = true;
-      var start = mode === "register"
+      var start = authMode === "register"
         ? api("/api/register", { method: "POST", body: { username: u, password: p } })
         : Promise.resolve();
       start.then(function () {
         return api("/api/login", { method: "POST", body: { username: u, password: p } });
       }).then(function (r) {
         S.user = r.user;
-        enterApp();
+        rememberIfAsked();
+        playTakeoff();
       }).catch(function (err) {
         $("auth-msg").textContent = err.message;
-      }).then(function () { $("auth-submit").disabled = false; });
+        $("auth-submit").disabled = false;
+      });
+    });
+
+    $("auth-demo").addEventListener("click", function () {
+      var btn = this;
+      if (btn.disabled) { return; }
+      btn.disabled = true;
+      $("auth-msg").textContent = "";
+      api("/api/login", { method: "POST", body: { username: "demo", password: "demo1234" } })
+        .then(function (r) {
+          S.user = r.user;
+          playTakeoff();
+        })
+        .catch(function (err) {
+          $("auth-msg").textContent = err.message || "体验账号暂时不可用";
+          btn.disabled = false;
+        });
     });
   }
 
   function enterApp() {
+    if (authWorld) { authWorld.destroy(); authWorld = null; }
+    if (takeoffWorld) { takeoffWorld.destroy(); takeoffWorld = null; }
     $("auth").classList.add("hidden");
     $("app").classList.remove("hidden");
     if (S.booted) { return; }
