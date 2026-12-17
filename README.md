@@ -660,7 +660,6 @@ Beta 的主线是**把单页工作台拆成类 Trek 的四页顶栏（行程 / �
 - 城际：`plan.bookings` 按天排序卡片，支持新增（去程 / 返程 / 城际段）/ 编辑（含所属天、状态、多段、旅客、附件、确认号）/ 删除（二次确认）。
 - 市内三层继承写在同页：整趟默认 → 当天方式（跟随整趟 / 五模式）→ 单段下拉（跟随当天 / 五模式）+ 酒店往返段（`day.hotel_mode`）；路段表标「路线 / 估」，保存期间禁用控件防连点。
 - **预订 ↔ 费用联动（B7）**：有票价的城际卡显示「记为实际支出 ¥X」，一键在费用簿追加一笔 `category=交通`、带 `booking_id` 的账；记账后变「已记支出 ¥X（来自预订）→ 去费用页看」（金额不同时附票价小字，不自动改账）；同一预订只挂 1 笔、删预订只解绑不删账、删账后按钮恢复。
-- **确认信息直填（B9）**：页头「从确认短信导入」展开对话并聚焦胶囊（不切页）；用户粘贴 12306 / 机票确认文字，模型先复述「已识别 / 缺失字段」并询问确认，确认后才调 `transport.edit(save_booking)`；只填原文出现的字段，不编车次/价格；住宿确认单引导去住宿表单手填；无模型 Key 时按钮提示手动添加。
 
 **费用页**
 
@@ -690,13 +689,13 @@ Beta 的主线是**把单页工作台拆成类 Trek 的四页顶栏（行程 / �
 
 - 新增 4 个工具（共 15 个）：`transport.edit`、`costs.edit`、`lists.edit`、`itinerary.sort_day`，全部只读 `edit_token`、返回包装 / 完整 plan，**不直接写库**；持久化统一由 `server._apply_trip` 完成。
 - 卡片类型 `transport / costs / lists` 分别只归一化对应 section 后落库不重算，`itinerary` 仍走原重算 + diff 路径；前端 `applyTrip` 显示 section 提示（如「已记一笔：餐饮 ¥68」「已加入 13 项清单」「D2 单独用「打车」」）；`SYSTEM.md` 明确一轮只改一页、金额/汇率来自用户原话、记账不等于付款、清单不等于已订。
-- 无模型 Key 时四页、记账、清单生成 / 导出、模板 / 箱包、汇率取数 / 手填、顺路排序按钮全部可用，仅对话跨页操作与确认短信解析不可用。
+- 无模型 Key 时四页、记账、清单生成 / 导出、模板 / 箱包、汇率取数 / 手填、顺路排序按钮全部可用，仅对话跨页操作不可用。
 
 **参考 TREK 源码的取舍**
 
 对照本机 TREK 仓库实际源码（`TripPlannerPage.tsx` 的页签、`ListsContainer.tsx` / `PackingExportMenu.tsx`、`costsModel.ts` / `CostsPanel.tsx`、`BookingCostsSection.tsx`、`RouteCalculator.ts` 的 `optimizeRoute`、`packing.schema.ts` / `packingService.ts`、`README` 的 Booking import / AI assistant）：
 
-- 落地：Transports 独立成页 + 市内三层、Lists 双清单与打印 / 导出、Costs 分类对照 / 按天 / CSV、预订关联费用、确认信息先复核再落库、最近邻 + 2-opt 顺路排序（简化为直线距离）、清单模板 / 箱包重量、实际花费多币种与冻结汇率（Frankfurter）。
+- 落地：Transports 独立成页 + 市内三层、Lists 双清单与打印 / 导出、Costs 分类对照 / 按天 / CSV、预订关联费用、最近邻 + 2-opt 顺路排序（简化为直线距离）、清单模板 / 箱包重量、实际花费多币种与冻结汇率（Frankfurter）。
 - 未照搬：WebSocket 协作、权限矩阵、插件、多人分账 / 结算、收据 OCR、EML/PDF/PKPass 解析、Tours / Files / Journal 页签、PWA 离线；技术栈仍是 Python 标准库 + 原生 JS。
 - 未完成 / backlog（如实记录，不配「已实现」截图）：专家会诊实录页内展示迁移、公交 / 地铁真实班次与步行路网、重排挤点「先建议后执行」、多人协作与并发压测、前端回归脚本接入 CI、路网距离矩阵版顺路排序、共享模板 / 多用户分箱。
 

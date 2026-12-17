@@ -14,6 +14,12 @@
   var SYMBOLS = { CNY: "¥", USD: "$", EUR: "€", JPY: "JP¥", HKD: "HK$", GBP: "£", THB: "฿",
                   SGD: "S$", KRW: "₩", MYR: "RM", AUD: "A$" };
   var CAT_CHAR = { "餐饮": "餐", "住宿": "住", "交通": "行", "门票": "票", "购物": "购", "其他": "他" };
+  var CURRENCY_NAMES = { CNY: "人民币", USD: "美元", EUR: "欧元", JPY: "日元", HKD: "港币",
+                         GBP: "英镑", THB: "泰铢", SGD: "新元", KRW: "韩元", MYR: "马币", AUD: "澳元" };
+  function curOption(c, cur) {
+    return "<option value=\"" + c + "\"" + (c === cur ? " selected" : "") + ">" +
+      esc((CURRENCY_NAMES[c] || c) + " " + c) + "</option>";
+  }
 
   function iconEdit() {
     return '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4z"></path><path d="M13 6.5l4 4"></path></svg>';
@@ -137,7 +143,7 @@
     if (hasNone) { order.push("none"); }
 
     if (!list.length) {
-      return '<div class="cost-empty">还没有记账。在右边「记一笔」记下第一笔，或者直接对下方说：记一笔，午饭 68 元。</div>';
+      return '<div class="cost-empty">还没有记账。</div>';
     }
     return order.map(function (key) {
       var arr = groups[key] || [];
@@ -167,9 +173,7 @@
         days().map(function (d) {
           return '<option value="' + d.index + '"' + (+it.day === +d.index ? " selected" : "") + ">D" + d.index + "</option>";
         }).join("");
-      var curOpts = CURRENCIES.map(function (c) {
-        return "<option" + (c === cur ? " selected" : "") + ">" + c + "</option>";
-      }).join("");
+      var curOpts = CURRENCIES.map(function (c) { return curOption(c, cur); }).join("");
       var isFx = cur !== "CNY";
       return '<div class="cost-row editing" data-cost-row="' + esc(id) + '" data-focus-key="' + esc(key) + '" data-edit-row="1">' +
         '<div class="ce-grid">' +
@@ -200,14 +204,13 @@
       esc(CAT_CHAR[it.category] || "他") + "</span>";
     var amtHtml;
     if (cur !== "CNY") {
-      amtHtml = '<span class="cp-amt fx"><b>' + esc(fmtOrig(it.amount, cur)) + "</b>" +
-        "<em>≈ " + fmtY(baseOf(it)) + "</em>" +
-        "<small>汇率 " + esc(fmtRate(it.rate)) + " · " + esc(rateSourceLabel(it)) + "</small></span>";
+      amtHtml = '<span class="cp-amt fx" title="汇率 ' + esc(fmtRate(it.rate)) + " · " +
+        esc(rateSourceLabel(it)) + '"><b>' + esc(fmtOrig(it.amount, cur)) + "</b>" +
+        "<em>≈ " + fmtY(baseOf(it)) + "</em></span>";
     } else {
       amtHtml = '<span class="cp-amt">' + fmtY(it.amount) + "</span>";
     }
-    var dayTxt = it.day == null ? "未指定天" : "D" + it.day;
-    var metaTxt = esc(it.category) + " · " + esc(dayTxt) + (it.note ? " · " + esc(it.note) : "");
+    var metaTxt = esc(it.category) + (it.note ? " · " + esc(it.note) : "");
     return '<div class="cost-row" data-cost-row="' + esc(id) + '" data-focus-key="' + esc(key) + '">' +
       tile +
       '<div class="cp-row-main">' +
@@ -234,7 +237,7 @@
         "<td class=\"" + (diff !== null && diff < 0 ? "warn" : "") + "\">" +
           (diff === null ? "—" : (diff < 0 ? fmtSigned(diff) + " 超" : fmtSigned(diff))) + "</td></tr>";
     }).join("");
-    return '<table class="cost-table"><thead><tr><th>分类</th><th>预计</th><th>实际</th><th>差额</th></tr></thead>' +
+    return '<table class="cost-table"><thead><tr><th>分类</th><th>预计</th><th>实际</th><th>预计−实际</th></tr></thead>' +
       "<tbody>" + rows +
       '<tr class="cost-total"><td>合计</td><td>' + fmtY(c.planned.total) + "</td><td>" + fmtY(c.actualTotal) + "</td><td>" +
       fmtSigned(c.planned.total - c.actualTotal) + "</td></tr></tbody></table>";
@@ -267,22 +270,22 @@
     var overCls = remain !== null && remain < 0 ? " over" : "";
     return '<div class="cp-kpis">' +
       '<div class="cp-kpi k-budget"><div class="kpi-top"><span class="kpi-ic" aria-hidden="true">' + kpiIcon("budget") + '</span><span class="cc-lab">总预算</span></div>' +
-        budgetCell + "<small>" + (hasBudget ? "点 ✎ 可修改或清空" : "还没设预算") + "</small></div>" +
+        budgetCell + "</div>" +
       '<div class="cp-kpi k-plan"><div class="kpi-top"><span class="kpi-ic" aria-hidden="true">' + kpiIcon("plan") + '</span><span class="cc-lab">预计花费</span></div>' +
         '<div class="cc-val">' + fmtY(c.planned.total) + "</div>" +
-        "<small>含城际 " + fmtY(c.planned.intercity) + "</small></div>" +
+        (c.planned.intercity > 0 ? "<small>含城际 " + fmtY(c.planned.intercity) + "</small>" : "") + "</div>" +
       '<div class="cp-kpi k-actual"><div class="kpi-top"><span class="kpi-ic" aria-hidden="true">' + kpiIcon("actual") + '</span><span class="cc-lab">已记录</span></div>' +
         '<div class="cc-val">' + fmtY(c.actualTotal) + "</div>" +
-        "<small>" + c.count + " 笔" + (c.hasFx ? " · 含外币折算" : "") + "</small></div>" +
+        "<small>" + c.count + " 笔</small></div>" +
       '<div class="cp-kpi k-left' + overCls + '"><div class="kpi-top"><span class="kpi-ic" aria-hidden="true">' + kpiIcon("left") + '</span><span class="cc-lab">剩余预算</span></div>' +
         '<div class="cc-val">' + (remain === null ? "—" : fmtY(remain)) + "</div>" +
-        "<small>" + (remain === null ? "先设预算" : (remain < 0 ? "已超出 " + fmtY(-remain) : "预算 − 已记录")) + "</small></div>" +
+        (remain !== null && remain < 0 ? '<small class="over-note">已超出 ' + fmtY(-remain) + "</small>" : "") + "</div>" +
       "</div>";
   }
 
   function progressHtml(c) {
     if (c.budget === null) {
-      return '<div class="cost-progress nobudget">未设预算 · 点「总预算」旁的 ✎ 设置</div>';
+      return '<div class="cost-progress nobudget">未设预算</div>';
     }
     var b = c.budget;
     var pPct = b > 0 ? c.planned.total / b * 100 : 0;
@@ -309,9 +312,7 @@
     }).join("");
     var cur = (P.rate && P.rate.currency) || "CNY";
     var isFx = cur !== "CNY";
-    var curOpts = CURRENCIES.map(function (c) {
-      return "<option" + (c === cur ? " selected" : "") + ">" + c + "</option>";
-    }).join("");
+    var curOpts = CURRENCIES.map(function (c) { return curOption(c, cur); }).join("");
     return '<form class="cost-add" id="cost-add-form" novalidate>' +
       '<div class="ca-row">' +
         '<select id="cost-currency" aria-label="币种">' + curOpts + "</select>" +
@@ -324,7 +325,7 @@
         }).join("") + "</select>" +
         '<select id="cost-day" aria-label="归属天">' + dayOpts + "</select>" +
       "</div>" +
-      '<input id="cost-title" maxlength="40" placeholder="名称 / 备注（例如：午饭姜母鸭）" aria-label="名称或备注">' +
+      '<input id="cost-title" maxlength="40" placeholder="名称 / 备注" aria-label="名称或备注">' +
       '<div class="fx-row" id="cost-fx-row"' + (isFx ? "" : " hidden") + '>' +
         '<span>1 <b id="fx-unit">' + esc(cur) + "</b> =</span>" +
         '<input id="cost-rate" type="number" step="0.000001" min="0" value="' + esc((P.rate && P.rate.value) || "") + '" placeholder="取汇率…" aria-label="汇率">' +
@@ -336,10 +337,6 @@
       '<div class="cost-err" id="cost-err" role="alert"></div>' +
       "</form>";
   }
-
-  var FOOT = "预计 = 行程排程估算（门票取高德人均，多数为空；住宿为估算或实时报价；市内交通公交/地铁为估算）" +
-    "+ 城际票价（未取消的 booking.price）。实际 = 你手动 / 对话记录的花费，仅记账，不代表已支付或已核验。" +
-    "外币花费按入账时冻结的汇率折算成人民币汇总；之后汇率变动不改旧账；预计与预算仍为人民币。";
 
   function csvCell(v) {
     var s = String(v == null ? "" : v);
@@ -402,8 +399,7 @@
     var c = compute(p);
     root.innerHTML = '<div class="zx-page zx-costs" data-page="costs">' +
       '<header class="pg-bar">' +
-        '<div class="pg-lead"><div class="pg-title"><h2>费用</h2>' +
-        '<p class="pg-sub">预算与预计按人民币口径；实际花费是你自己记的账，不代表已支付</p></div></div>' +
+        '<div class="pg-lead"><div class="pg-title"><h2>费用</h2></div></div>' +
         '<div class="pg-acts">' +
           '<button class="pbtn ghost" data-act="export-csv">导出 CSV</button>' +
           '<button class="pbtn primary" data-act="focus-add">＋ 记一笔</button>' +
@@ -417,23 +413,22 @@
               '<span class="cp-count">' + items().length + " 笔 · 合计 " + fmtY(c.actualTotal) + "</span></div>" +
             actualListHtml() +
           "</section>" +
+          '<section class="pg-card cp-card">' +
+            '<div class="cp-card-head"><h3>预算进度</h3></div>' +
+            progressHtml(c) +
+          "</section>" +
         "</div>" +
         '<aside class="cp-side">' +
           '<section class="pg-card cp-card">' +
-            '<div class="cp-card-head"><h3>记一笔</h3><span>只记账，不代表已支付</span></div>' +
+            '<div class="cp-card-head"><h3>记一笔</h3></div>' +
             formHtml() +
           "</section>" +
           '<section class="pg-card cp-card">' +
-            '<div class="cp-card-head"><h3>分类对照</h3><span>预计 vs 实际</span></div>' +
+            '<div class="cp-card-head"><h3>分类对照</h3></div>' +
             tableHtml(c) +
-          "</section>" +
-          '<section class="pg-card cp-card">' +
-            '<div class="cp-card-head"><h3>预算进度</h3><span>预计 / 已记录 占预算</span></div>' +
-            progressHtml(c) +
           "</section>" +
         "</aside>" +
       "</div>" +
-      '<p class="pg-foot">' + FOOT + "</p>" +
       "</div>";
 
     consumeFocus(root);

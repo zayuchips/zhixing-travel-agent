@@ -15,21 +15,36 @@
 
 <!-- ============ 登录 ============ -->
 <div id="auth" class="auth">
-  <div class="auth-card">
-    <div class="auth-brand">
-      <span class="logo">智</span>
-      <div><h1>智行</h1><p>能说，也会做的出行规划智能体</p></div>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="logo">智</span>
+        <div><h1>智行</h1><p>说一句，排完一趟旅行</p></div>
+      </div>
+      <div class="auth-tabs">
+        <button class="atab active" data-tab="login">登录</button>
+        <button class="atab" data-tab="register">注册</button>
+      </div>
+      <form id="auth-form" autocomplete="off">
+        <label>用户名<input id="username" name="username" placeholder="给自己起个名字" maxlength="24" required></label>
+        <label>密码<input id="password" name="password" type="password" placeholder="至少 4 位" maxlength="64" required></label>
+        <button class="primary" type="submit" id="auth-submit">登录</button>
+        <p class="hint" id="auth-msg">体验账号 <b>demo / demo1234</b></p>
+      </form>
     </div>
-    <div class="auth-tabs">
-      <button class="atab active" data-tab="login">登录</button>
-      <button class="atab" data-tab="register">注册</button>
-    </div>
-    <form id="auth-form" autocomplete="off">
-      <label>用户名<input id="username" name="username" placeholder="给自己起个名字" maxlength="24" required></label>
-      <label>密码<input id="password" name="password" type="password" placeholder="至少 4 位" maxlength="64" required></label>
-      <button class="primary" type="submit" id="auth-submit">登录</button>
-      <p class="hint" id="auth-msg">体验账号 <b>demo / demo1234</b></p>
-    </form>
+    <aside class="auth-preview" aria-hidden="true">
+      <p class="ap-kicker">成都 · 5 天</p>
+      <h3 class="ap-title">一句话，排成能走的行程</h3>
+      <div class="ap-card ap-day">
+        <div class="ap-day-head"><span class="dnum">D1</span><span>12-07 周一 · 阴 9–14°</span></div>
+        <div class="ap-spot"><i style="background:#2e8e8e"></i><div><b>人民公园</b><small>09:00–11:10 · 喝茶</small></div></div>
+        <div class="ap-spot"><i style="background:#c9762b"></i><div><b>姜母鸭午饭</b><small>11:40 · ¥68</small></div></div>
+      </div>
+      <div class="ap-card ap-trip">
+        <span class="ap-badge">去程</span><b>G1 广州南 → 成都东</b><span>08:00–14:30</span>
+      </div>
+      <div class="ap-bar"><i></i></div>
+    </aside>
   </div>
 </div>
 

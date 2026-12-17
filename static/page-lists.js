@@ -13,6 +13,7 @@
     focusAdd: false,
     editErr: "",
     tplOpen: false,
+    genOpen: false,
     templates: [],
     tplLoading: false,
     tplSaving: false,
@@ -152,6 +153,8 @@
           '<label>单件重量(g)<input class="li-edit-weight" type="number" min="0" max="50000" step="1" value="' +
             esc(it.weight_g ? it.weight_g : "") + '" aria-label="单件重量克"></label>';
       }
+      extra += '<label>负责人<select class="li-edit-assignee" aria-label="负责人">' +
+        assigneeOptions(it.assignee) + "</select></label>";
       return '<div class="li-row editing' + (it.done ? " done" : "") + '" data-id="' + id + '" data-edit-row="1">' +
         '<span class="li-check static">' + checkMark(it.done) + "</span>" +
         '<input class="li-edit-text" maxlength="60" value="' + esc(it.text) + '" aria-label="条目内容">' +
@@ -171,10 +174,9 @@
         meta += '<span class="li-bag"><i style="background:' + esc(bag.color) + '"></i>' + esc(bag.name) + "</span>";
       }
     }
-    if (it.auto) {
-      meta += '<span class="li-auto" title="按天数、天气与行程生成的初稿">推荐</span>';
+    if (it.assignee) {
+      meta += '<span class="li-assignee" title="负责人">' + esc(it.assignee) + "</span>";
     }
-    meta += '<select class="li-assignee" data-assign="' + id + '" aria-label="负责人">' + assigneeOptions(it.assignee) + "</select>";
 
     return '<div class="li-row' + (it.done ? " done" : "") + '" data-id="' + id + '" data-focus-key="item:' + id + '">' +
       '<button class="li-check" data-act="toggle" data-id="' + id + '" role="checkbox" aria-checked="' +
@@ -184,7 +186,7 @@
           '<span class="li-text" data-act="edit" data-id="' + id + '" title="点击修改">' + esc(it.text) + "</span>" +
           ((it.qty || 1) > 1 ? '<span class="li-qty">×' + (it.qty || 1) + "</span>" : "") +
         "</div>" +
-        '<div class="li-meta">' + meta + "</div>" +
+        (meta ? '<div class="li-meta">' + meta + "</div>" : "") +
       "</div>" +
       '<div class="li-side">' +
         '<button class="li-edit" data-act="edit" data-id="' + id + '" title="编辑" aria-label="编辑">' + iconEdit() + '</button>' +
@@ -195,12 +197,10 @@
   function groupsHtml(kind) {
     var arr = listsOf(kind);
     if (!arr.length) {
-      var msg = kind === "packing"
-        ? "还没有行李清单。点「智能生成初稿」，按天数、天气和行程先列一份。"
-        : "还没有行前待办。可以生成「未订交通 / 未订住宿」等待办。";
+      var msg = kind === "packing" ? "还没有行李清单。" : "还没有行前待办。";
       return '<div class="lists-empty"><p>' + msg + "</p>" +
-        '<button class="pbtn primary" data-act="generate"' + (P.generating ? " disabled" : "") + ">" +
-        (P.generating ? "生成中…" : "智能生成初稿") + "</button></div>";
+        '<button class="pbtn primary" data-act="gen-toggle"' + (P.generating ? " disabled" : "") + ">" +
+        (P.generating ? "生成中…" : "生成初稿") + "</button></div>";
     }
     var html = CATS[kind].map(function (cat) {
       var all = arr.filter(function (it) { return (it.cat || "其他") === cat; });
@@ -208,17 +208,17 @@
       var visible = P.hideDone ? all.filter(function (x) { return !x.done; }) : all;
       if (!visible.length) { return ""; }
       var done = all.filter(function (x) { return x.done; }).length;
+      var autoN = all.filter(function (x) { return x.auto; }).length;
       return '<section class="li-group" data-cat="' + cat + '">' +
         '<div class="li-group-head">' +
           '<span class="lg-name"><i class="cat-dot" style="background:' + catColor(kind, cat) + '"></i><b>' + cat + "</b></span>" +
-          '<span class="lg-count">' + done + "/" + all.length + "</span>" +
+          '<span class="lg-count">' + (autoN ? "推荐 " + autoN + " · " : "") + done + "/" + all.length + "</span>" +
         "</div>" +
         '<div class="li-group-body">' + visible.map(function (it) { return rowHtml(it, kind); }).join("") + "</div>" +
         "</section>";
     }).join("");
     if (!html && P.hideDone) {
-      html = '<div class="lists-empty"><p>已备项都隐藏了（共 ' + arr.length +
-        " 项）。取消勾选「隐藏已备」查看。</p></div>";
+      html = '<div class="lists-empty"><p>已备项已隐藏（共 ' + arr.length + " 项）。</p></div>";
     }
     return html;
   }
@@ -229,7 +229,7 @@
     if (P.tplLoading) {
       rows = '<div class="tpl-empty">正在加载模板…</div>';
     } else if (!list.length) {
-      rows = '<div class="tpl-empty">还没有模板。把一份整理好的清单存成模板，下次一键套用</div>';
+      rows = '<div class="tpl-empty">还没有模板。</div>';
     } else {
       rows = list.map(function (t) {
         var n = (t.count != null) ? t.count : ((t.items || []).length);
@@ -249,11 +249,10 @@
         '<button class="pbtn sm ghost" data-act="tpl-save-cancel">取消</button>' +
         "</div>";
     } else {
-      foot = '<button class="pbtn sm ghost" data-act="tpl-save-start">＋ 把当前清单存为模板</button>';
+      foot = '<button class="pbtn sm ghost" data-act="tpl-save-start">＋ 存为模板</button>';
     }
     return '<div class="tpl-panel" data-tpl-panel>' +
-      '<div class="tpl-head"><b>' + TAB_LABEL[kind] + "模板</b>" +
-      "<small>只保存条目与分类 / 数量 / 克重，不含勾选态</small></div>" +
+      '<div class="tpl-head"><b>' + TAB_LABEL[kind] + "模板</b></div>" +
       rows + '<div class="tpl-foot">' + foot + "</div></div>";
   }
 
@@ -308,21 +307,27 @@
     var addBtn = bs.length >= MAX_BAGS ? "" : '<button class="bag-add" data-act="new-bag">＋ 添加箱包</button>';
     return '<aside class="bags-rail" data-bags-rail>' +
       '<div class="bags-head"><b>箱包</b><span class="bags-sum">合计 ' + kgShort(ws.total) +
-        " kg · 未分箱 " + unbaggedCount() + " 件 " + kgShort(ws.per.un || 0) + " kg</span></div>" +
-      '<div class="bag-list">' + (cards || '<div class="bags-empty">还没有箱包。加一个，把行李按箱分一分，顺便看重量。</div>') + "</div>" +
+        " kg · 未分箱 " + unbaggedCount() + " 件</span></div>" +
+      '<div class="bag-list">' + (cards || '<div class="bags-empty">还没有箱包。</div>') + "</div>" +
       bagFormHtml() + addBtn +
-      '<p class="bags-tip">重量 = 单件克重 × 数量，缺省 0 不计；已备项也计入。</p>' +
     "</aside>";
   }
 
   /* ---------------- B8：导出、场景与隐藏已备 ---------------- */
   function exportPanelHtml() {
     return '<div class="export-panel">' +
-      '<span class="ex-lab">导出当前' + (P.tab === "packing" ? "行李清单" : "行前待办") + "</span>" +
       '<button class="pbtn sm ghost" data-act="export-print">打印</button>' +
       '<button class="pbtn sm ghost" data-act="export-md">下载 Markdown</button>' +
       '<button class="pbtn sm ghost" data-act="export-csv">下载 CSV</button>' +
       "</div>";
+  }
+
+  var GEN_SCENES = [["", "按行程"], ["海边", "海边"], ["爬山", "爬山"], ["亲子", "亲子"], ["商务", "商务"]];
+  function genPanelHtml() {
+    return '<div class="gen-panel">' + GEN_SCENES.map(function (o) {
+      return '<button class="gen-opt' + (P.scene === o[0] ? " on" : "") + '" data-act="gen-scene" data-scene="' +
+        o[0] + '">' + o[1] + "</button>";
+    }).join("") + "</div>";
   }
 
   function listTitle() {
@@ -453,10 +458,6 @@
     var cats = CATS[kind];
     var curCat = P.lastCat[kind] || cats[0];
     var hiddenCount = listsOf(kind).filter(function (x) { return x.done; }).length;
-    var sceneOpts = [["", "按行程智能生成"], ["海边", "海边"], ["爬山", "爬山"],
-                     ["亲子", "亲子"], ["商务", "商务"]].map(function (o) {
-      return '<option value="' + o[0] + '"' + (P.scene === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
-    }).join("");
 
     root.innerHTML = '<div class="zx-page zx-lists" data-page="lists">' +
       '<header class="pg-bar">' +
@@ -472,14 +473,15 @@
           "</div>" +
         "</div>" +
         '<div class="pg-acts">' +
-          '<select id="lists-scene" class="lists-scene" aria-label="生成场景">' + sceneOpts + "</select>" +
+          '<button class="pbtn primary" data-act="gen-toggle"' + (P.generating ? " disabled" : "") + ">" +
+            (P.generating ? "生成中…" : "生成初稿 ▾") + "</button>" +
           '<button class="pbtn ghost" data-act="tpl-toggle">模板 ▾</button>' +
           '<button class="pbtn ghost" data-act="export-toggle">导出 ▾</button>' +
-          '<button class="pbtn ghost" data-act="clear-done">' + (P.armedClear ? "再点一次清空" : "清空已完成") + "</button>" +
-          '<button class="pbtn primary" data-act="generate"' + (P.generating ? " disabled" : "") + ">" +
-            (P.generating ? "生成中…" : "智能生成初稿") + "</button>" +
+          '<button class="pbtn ghost danger" data-act="clear-done"' + (hiddenCount ? "" : " disabled") + ">" +
+            (P.armedClear ? "再点一次清空" : "清空已完成" + (hiddenCount ? " " + hiddenCount : "")) + "</button>" +
         "</div>" +
       "</header>" +
+      (P.genOpen ? genPanelHtml() : "") +
       (P.exportOpen ? exportPanelHtml() : "") +
       (P.tplOpen ? tplPanelHtml(kind) : "") +
       '<div class="lists-toolbar">' +
@@ -493,20 +495,15 @@
       '<div class="lists-layout' + (kind === "packing" ? "" : " solo") + '">' +
         '<div class="lists-main">' +
           '<form class="lists-add" id="lists-add-form" novalidate>' +
-            '<span class="ca-lab">快速添加</span>' +
             '<input id="lists-add-text" maxlength="60" placeholder="添加一项，回车保存" autocomplete="off" aria-label="添加一项">' +
             '<select id="lists-add-cat" aria-label="分类">' + cats.map(function (c) {
               return "<option" + (c === curCat ? " selected" : "") + ">" + c + "</option>";
             }).join("") + "</select>" +
-            '<button class="pbtn primary sm" type="submit">添加</button>' +
+            '<button class="pbtn primary" type="submit">添加</button>' +
           "</form>" +
           '<div class="li-board" data-kind="' + kind + '">' + groupsHtml(kind) + "</div>" +
         "</div>" +
         bagsRailHtml() +
-      "</div>" +
-      '<p class="pg-foot">带「推荐」的是按天数、天气与行程生成的初稿，可改可删；' +
-      "清单只做提醒，不联网核验证件 / 票务，也不代表已预订任何服务。重量按全部条目估算（含已备），" +
-      "单件克重 × 数量，缺省 0 不估算。</p>" +
       "</div>";
 
     if (P.focusBag) {
@@ -579,6 +576,8 @@
     var kind = P.tab;
     var dup = listsOf(kind).filter(function (it) { return it.id !== id && it.text === text; })[0];
     if (dup) { ZX.toast("已经有这一项了"); if (textEl) { textEl.focus(); } return; }
+    var assigneeEl = row.querySelector(".li-edit-assignee");
+    var assignee = assigneeEl ? assigneeEl.value : "";
     var bagId = "", weightG = 0;
     if (kind === "packing") {
       var bagEl = row.querySelector(".li-edit-bag");
@@ -602,6 +601,7 @@
       if (!it) { return; }
       it.text = text;
       it.qty = qty;
+      it.assignee = assignee;
       it.auto = false;
       if (kind === "packing") {
         it.bag_id = bagId;
@@ -769,6 +769,7 @@
       P.editingId = null;
       P.armedClear = false;
       P.tplOpen = false;
+      P.genOpen = false;
       P.tplSaving = false;
       P.templates = [];
       P.tplArmedDel = null;
@@ -778,9 +779,23 @@
       return;
     }
     if (act === "generate") { generate(); return; }
+    if (act === "gen-toggle") {
+      P.genOpen = !P.genOpen;
+      P.tplOpen = false;
+      P.exportOpen = false;
+      render();
+      return;
+    }
+    if (act === "gen-scene") {
+      P.scene = btn.dataset.scene || "";
+      P.genOpen = false;
+      generate();
+      return;
+    }
     if (act === "export-toggle") {
       P.exportOpen = !P.exportOpen;
       P.tplOpen = false;
+      P.genOpen = false;
       render();
       return;
     }
@@ -794,6 +809,8 @@
     if (act === "export-csv") { downloadCsv(); return; }
     if (act === "tpl-toggle") {
       P.tplOpen = !P.tplOpen;
+      P.genOpen = false;
+      P.exportOpen = false;
       if (P.tplOpen) {
         P.tplSaving = false;
         P.tplArmedDel = null;
@@ -930,25 +947,11 @@
     });
     root.addEventListener("change", function (e) {
       var tgt = e.target;
-      if (tgt && tgt.id === "lists-scene") {
-        P.scene = tgt.value || "";
-        return;
-      }
       if (tgt && tgt.id === "lists-hide-done") {
         P.hideDone = !!tgt.checked;
         try { localStorage.setItem("zx-hide-done", P.hideDone ? "1" : "0"); } catch (err) { /* 忽略 */ }
         render();
-        return;
       }
-      var sel = e.target.closest("select[data-assign]");
-      if (!sel) { return; }
-      var id = sel.getAttribute("data-assign");
-      var val = sel.value;
-      var kind = P.tab;
-      ZX.editSection("lists", function (plan) {
-        var it = ((plan.lists && plan.lists[kind]) || []).filter(function (x) { return x.id === id; })[0];
-        if (it) { it.assignee = val; }
-      });
     });
     root.addEventListener("keydown", function (e) {
       var t = e.target;

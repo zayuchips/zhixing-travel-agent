@@ -3580,16 +3580,6 @@
   }
 
   /* B9：从交通页入口直接展开对话并聚焦输入框，不切走当前页面 */
-  function openChatImport() {
-    showThread(true);
-    var el = $("pill-input");
-    if (el) {
-      el.placeholder = "粘贴 12306 / 机票确认短信或邮件文字，我帮你填成城际段";
-      el.focus();
-    }
-    setStatus("粘贴确认短信 / 邮件文字后发送，我会先复述字段再请你确认");
-  }
-
   function addMsg(role, text) {
     var el = document.createElement("div");
     el.className = "msg " + role;
@@ -4279,7 +4269,6 @@
     gotoTab: gotoTab,
     handleGoto: handleGoto,
     jumpTransport: jumpTransport,
-    openChatImport: openChatImport,
     setSaveState: setSaveState,
     setStatus: setStatus,
     bookingsOf: bookingsOf,
