@@ -5,7 +5,8 @@
 (function () {
   "use strict";
 
-  var P = { busy: false, armedDel: null };
+  var P = { busy: false, armedDel: null,
+    enrich: { timer: null, loading: false, seen: "", done: "", bad: {} } };
 
   function S() { return window.ZX.S; }
   function esc(s) { return window.ZX.esc(s); }
@@ -291,6 +292,8 @@
         key: hotelDir ? "hotel:" + hotelDir : "seq:" + dst.seq,
         from: src.name, to: dst.name,
         from_kind: src.kind, to_kind: dst.kind,
+        from_lng: src.lng, from_lat: src.lat,
+        to_lng: dst.lng, to_lat: dst.lat,
         to_seq: hotelDir ? null : dst.seq,
         hotel: hotelDir || "",
         mode: got.mode, manual: !!own,
@@ -303,6 +306,66 @@
     for (var i = 0; i < stops.length - 1; i++) { add(stops[i], stops[i + 1], ""); }
     if (hasHotel) { add(stops[stops.length - 1], hnode, "out"); }
     return legs;
+  }
+
+  function resolvePoint(day, leg, side) {
+    var lng = leg[side + "_lng"], lat = leg[side + "_lat"];
+    if (lng != null && lat != null) { return [+lng, +lat]; }
+    var kind = leg[side + "_kind"], name = leg[side];
+    if (kind === "hotel") {
+      var h = plan().hotel || {};
+      if (h.lng != null && h.lat != null) { return [+h.lng, +h.lat]; }
+      return null;
+    }
+    var arr = (day.attractions || []).concat(day.meals || []);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].name === name && arr[i].lng != null && arr[i].lat != null) {
+        return [+arr[i].lng, +arr[i].lat];
+      }
+    }
+    return null;
+  }
+
+  function fmtCost(leg) {
+    if (leg.cost == null) { return "—"; }
+    if (Number(leg.cost) <= 0) { return "免费"; }
+    return money(leg.cost);
+  }
+
+  function detailTitle(leg) {
+    var head = leg.from + " → " + leg.to;
+    if (!leg.segments || !leg.segments.length) { return head; }
+    var parts = leg.segments.map(function (sg) {
+      if (sg.type === "walk") {
+        return "步行 " + (sg.distance_m || 0) + " 米" +
+          (sg.duration_min ? "（" + sg.duration_min + " 分）" : "");
+      }
+      var seg = (sg.line || sg.name || "乘车") +
+        (sg.from || sg.to ? " " + (sg.from || "?") + " → " + (sg.to || "?") : "") +
+        (sg.stops ? "（经 " + sg.stops + " 站）" : "");
+      if (sg.entrance) { seg += " · " + sg.entrance + " 进站"; }
+      if (sg.exit) { seg += " · " + sg.exit + " 出站"; }
+      if (sg.direction) { seg += " · " + sg.direction; }
+      return seg;
+    });
+    return [head].concat(parts).join("\n");
+  }
+
+  function planCellHtml(leg) {
+    var main = leg.summary || "—";
+    var walk = "";
+    if (leg.walk_m >= 100) {
+      walk = '<small class="lt-walk">步行约 ' +
+        (leg.walk_m >= 1000 ? (Math.round(leg.walk_m / 100) / 10) + " km" : leg.walk_m + " 米") + "</small>";
+    }
+    return '<span class="lt-plan-main">' + esc(main) + "</span>" + walk;
+  }
+
+  function sourceHtml(leg) {
+    if (leg.provider_label) {
+      return '<span class="lt-amap">' + esc(leg.provider_label) + "</span>";
+    }
+    return leg.estimated ? '<i class="est">估</i>' : "路线";
   }
 
   function legRowsHtml(day, legs) {
@@ -326,9 +389,11 @@
           '<span class="lt-route">' + esc(leg.from) + '<i class="lt-arr" aria-hidden="true">→</i>' +
           esc(leg.to) + "</span></td>" +
         "<td>" + selectHtml("leg", day.index, cur, selectAttr) + "</td>" +
+        '<td class="lt-plan" title="' + esc(detailTitle(leg)) + '">' + planCellHtml(leg) + "</td>" +
         '<td class="lt-num">' + (leg.min || 0) + " 分</td>" +
+        '<td class="lt-num lt-cost" title="' + esc(leg.cost_label || "") + '">' + esc(fmtCost(leg)) + "</td>" +
         '<td class="lt-num">' + (leg.km || 0) + " km</td>" +
-        '<td class="lt-src">' + (leg.estimated ? '<i class="est">估</i>' : "路线") + "</td></tr>";
+        '<td class="lt-src">' + sourceHtml(leg) + "</td></tr>";
     }).join("");
   }
 
@@ -337,8 +402,9 @@
     var dn = ((Number(day.index) - 1) % 4) + 1;
     var legs = Array.isArray(day.legs) ? day.legs : fallbackLegs(day);
     var body = legs.length
-      ? '<table class="leg-table"><thead><tr><th>路段</th><th>方式</th><th class="lt-num">用时</th>' +
-        '<th class="lt-num">里程</th><th class="lt-src">来源</th></tr></thead>' +
+      ? '<table class="leg-table"><thead><tr><th>路段</th><th>方式</th><th class="lt-plan">线路 / 方案</th>' +
+        '<th class="lt-num">用时</th><th class="lt-num">花费</th><th class="lt-num lt-km">里程</th>' +
+        '<th class="lt-src">来源</th></tr></thead>' +
         "<tbody>" + legRowsHtml(day, legs) + "</tbody></table>"
       : '<div class="tday-empty">这天没有可规划的带位置地点（景点或餐厅缺少坐标）</div>';
     var opts = '<option value=""' + (!own ? " selected" : "") + ">跟随整趟（" + esc(ZX.tripMode()) + "）</option>" +
@@ -375,6 +441,81 @@
     "</section>";
   }
 
+  /* ---------------- 高德线路明细：打开交通页后按需补全 ---------------- */
+  function enrichEntries() {
+    var out = [];
+    list(plan().days).forEach(function (day) {
+      var legs = Array.isArray(day.legs) ? day.legs : fallbackLegs(day);
+      legs.forEach(function (leg) {
+        out.push({
+          id: day.index + ":" + leg.key, day: day.index, leg: leg,
+          from: resolvePoint(day, leg, "from"), to: resolvePoint(day, leg, "to")
+        });
+      });
+    });
+    return out;
+  }
+
+  function enrichSig(entries) {
+    return entries.map(function (e) {
+      var a = e.from || [0, 0], b = e.to || [0, 0];
+      return e.id + ":" + (e.leg.mode || "") + ":" + (e.leg.from || "") + ">" +
+        (e.leg.to || "") + ":" + a.join(",") + ";" + b.join(",");
+    }).join("|");
+  }
+
+  function applyDetails(details, byId) {
+    Object.keys(details || {}).forEach(function (id) {
+      var leg = byId[id], d = details[id];
+      if (!leg || !d) { return; }
+      if ((leg.mode || "") !== (d.mode || "")) { return; }
+      ["km", "min", "cost", "cost_label", "walk_m", "transfers", "lines", "summary",
+        "segments", "provider", "provider_label", "estimated", "traffic_lights", "toll"
+      ].forEach(function (k) {
+        if (d[k] !== undefined) { leg[k] = d[k]; }
+      });
+      leg.detail = true;
+    });
+  }
+
+  function scheduleEnrich() {
+    var E = P.enrich;
+    if (E.timer) { clearTimeout(E.timer); }
+    E.timer = setTimeout(function () { E.timer = null; runEnrich(); }, 160);
+  }
+
+  function runEnrich() {
+    var E = P.enrich;
+    if (S().page !== "transport" || !S().tripId || !hasPlan() || E.loading) { return; }
+    var entries = enrichEntries();
+    if (!entries.length) { return; }
+    var sig = enrichSig(entries);
+    if (E.seen !== sig) { E.seen = sig; E.bad = {}; }
+    var byId = {}, payload = [];
+    entries.forEach(function (e) {
+      byId[e.id] = e.leg;
+      if (E.bad[e.id] || e.leg.detail || !e.from || !e.to) { return; }
+      payload.push({
+        id: e.id, mode: e.leg.mode || "",
+        from_lng: e.from[0], from_lat: e.from[1], to_lng: e.to[0], to_lat: e.to[1]
+      });
+    });
+    if (!payload.length) { return; }
+    E.loading = true;
+    var tripAt = S().tripId;
+    ZX.api("/api/trips/" + tripAt + "/legs/enrich", { method: "POST", body: { legs: payload } })
+      .then(function (r) {
+        E.loading = false;
+        if (S().tripId !== tripAt) { return; }
+        applyDetails((r && r.details) || {}, byId);
+        ((r && r.failed) || []).forEach(function (id) { E.bad[id] = true; });
+        render();
+      })
+      .catch(function () {
+        E.loading = false;
+      });
+  }
+
   function render() {
     var root = document.getElementById("tab-transport");
     if (!root) { return; }
@@ -400,6 +541,7 @@
       "</div>";
 
     consumeFocus(root);
+    scheduleEnrich();
   }
 
   function consumeFocus(root) {

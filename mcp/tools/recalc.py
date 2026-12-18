@@ -435,6 +435,8 @@ def recompute(plan, home=None, transport=None):
                 "key": key,
                 "from": src["name"], "to": dst["name"],
                 "from_kind": src["kind"], "to_kind": dst["kind"],
+                "from_lng": src.get("lng"), "from_lat": src.get("lat"),
+                "to_lng": dst.get("lng"), "to_lat": dst.get("lat"),
                 "to_seq": dst.get("seq") if not hotel_dir else None,
                 "hotel": hotel_dir,
                 "mode": tmode, "manual": manual,

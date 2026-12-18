@@ -32,6 +32,7 @@ from agent import Agent  # noqa: E402
 from agent import attachments, guide, health, ics, pi_bridge, titler  # noqa: E402
 from mcp import protocol  # noqa: E402
 from mcp import registry  # noqa: E402
+from mcp.tools import amap_legs as amap_legs_tool  # noqa: E402
 from mcp.tools import bookings as bookings_tool  # noqa: E402
 from mcp.tools import costs as costs_tool  # noqa: E402
 from mcp.tools import fx as fx_tool  # noqa: E402
@@ -885,6 +886,21 @@ class Handler(BaseHTTPRequestHandler):
                                "after": res["after"], "message": res["message"],
                                "change": recalc.item_diff(old, fresh),
                                "diff": fresh.get("diff")})
+
+        if tail == "legs" and len(parts) > 4 and parts[4] == "enrich" and method == "POST":
+            body = self._body()
+            if body is None:
+                return self._error(400, "请求体不是合法 JSON")
+            if not isinstance(body.get("legs"), list):
+                return self._error(400, "legs 必须是数组")
+            trip = db.get_trip(tid, user["id"])
+            if not trip:
+                return self._error(404, "行程不存在")
+            plan = trip.get("plan") or {}
+            legs = body.get("legs")[:80]
+            res = amap_legs_tool.enrich_batch(legs, plan.get("destination") or "")
+            return self._json({"ok": True, "details": res["details"],
+                               "pending": res["pending"], "failed": res["failed"]})
 
         if tail == "costs" and method == "PATCH":
             body = self._body()

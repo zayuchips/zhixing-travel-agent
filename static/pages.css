@@ -213,7 +213,12 @@ html[data-theme="dark"] .tp-card.m-ship { --tp-tone: #62c7c7; }
   word-break: break-word; line-height: 1.45; }
 .zx-transport .leg-table .lt-arr { font-style: normal; color: var(--muted); margin: 0 6px; }
 .zx-transport .leg-table .lt-num { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.zx-transport .leg-table .lt-plan { min-width: 150px; color: var(--text-2); line-height: 1.42; }
+.zx-transport .leg-table .lt-plan-main { display: block; white-space: normal; word-break: break-word; }
+.zx-transport .leg-table .lt-walk { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+.zx-transport .leg-table .lt-cost { color: var(--text); }
 .zx-transport .leg-table .lt-src { white-space: nowrap; color: var(--muted); }
+.zx-transport .leg-table .lt-amap { color: var(--accent-2); font-size: 11.5px; white-space: nowrap; }
 .leg-sel {
   border: 1px solid var(--line); background: var(--panel); color: var(--text);
   border-radius: 8px; padding: 5px 7px; font-size: 12.5px; max-width: 168px; min-height: 32px;
@@ -439,6 +444,7 @@ html[data-theme="dark"] .tp-card.m-ship { --tp-tone: #62c7c7; }
 
 /* 响应式 */
 @media (max-width: 1020px) {
+  .tp-day-body .leg-table th:nth-child(7), .tp-day-body .leg-table td:nth-child(7) { display: none; }
   .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tp-add.span-2, .tp-add.span-3 { grid-column: auto; }
   .cp-layout { grid-template-columns: 1fr; }
@@ -447,7 +453,7 @@ html[data-theme="dark"] .tp-card.m-ship { --tp-tone: #62c7c7; }
 @media (max-width: 900px) {
   .page { padding: 14px 12px 128px; }
   .zx-page .pg-bar { padding: 11px 14px; }
-  .tp-day-body .leg-table th:nth-child(4), .tp-day-body .leg-table td:nth-child(4) { display: none; }
+  .tp-day-body .leg-table th:nth-child(6), .tp-day-body .leg-table td:nth-child(6) { display: none; }
 }
 @media (max-width: 760px) {
   .zx-page .cp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
@@ -469,7 +475,8 @@ html[data-theme="dark"] .tp-card.m-ship { --tp-tone: #62c7c7; }
   .zx-transport .leg-table th, .zx-transport .leg-table td { padding-left: 5px; padding-right: 5px; }
   .zx-transport .leg-table .lt-src { display: none; }
   .zx-transport .leg-table .lt-name { min-width: 0; }
-  .tp-day-body { overflow-x: hidden; }
+  .zx-transport .leg-table { min-width: 520px; }
+  .tp-day-body { overflow-x: auto; }
   .tp-foot { flex-wrap: wrap; }
   .tp-ops { margin-left: 0; width: 100%; justify-content: flex-end; }
 }

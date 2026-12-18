@@ -62,6 +62,7 @@ AMAP_DETAIL_URL = "https://restapi.amap.com/v3/place/detail"
 AMAP_GEO_URL = "https://restapi.amap.com/v3/geocode/geo"
 AMAP_WALKING_URL = "https://restapi.amap.com/v3/direction/walking"
 AMAP_DRIVING_URL = "https://restapi.amap.com/v3/direction/driving"
+AMAP_TRANSIT_URL = "https://restapi.amap.com/v3/direction/transit/integrated"
 
 # ---- Pi agent harness（本项目的主引擎）--------------------------------
 # 需要 Node 22+ 与 npm i -g @earendil-works/pi-coding-agent
