@@ -1274,11 +1274,11 @@
     return p || Promise.resolve();
   }
 
-  /* 改某一段（景点之间）的方式：和当天一样就清掉覆盖，否则写 transit_manual */
+  /* 改某一段（上一站 → 这一站的景点或餐厅）的方式：和当天一样就清掉覆盖 */
   function setLegMode(dayIdx, seq, modeOrEmpty) {
     var day = dayOf(dayIdx);
     var row = rowAt(dayIdx, seq);
-    if (!day || !row || row.k !== "a") { return Promise.resolve(); }
+    if (!day || !row || (row.k !== "a" && row.k !== "m")) { return Promise.resolve(); }
     var m = (modeOrEmpty || "").trim();
     if (m && LOCAL_MODES.indexOf(m) < 0) { return Promise.resolve(); }
     var inherit = !m || m === dayMode(day);
@@ -1286,8 +1286,8 @@
       if (inherit) { delete row.it.transit_manual; }
       else { row.it.transit_manual = m; }
     }, true);
-    toast(inherit ? "D" + dayIdx + "「" + (row.it.name || "") + "」这段回到跟随当天（" + dayMode(day) + "）"
-                  : "D" + dayIdx + "「" + (row.it.name || "") + "」这段单独用「" + m + "」");
+    toast(inherit ? "D" + dayIdx + "到「" + (row.it.name || "") + "」这段回到跟随当天（" + dayMode(day) + "）"
+                  : "D" + dayIdx + "到「" + (row.it.name || "") + "」这段单独用「" + m + "」");
     return p || Promise.resolve();
   }
 

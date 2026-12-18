@@ -1,4 +1,4 @@
-/* 智行 · 清单页：行李清单 / 行前待办，按分类分组，支持勾选、负责人、增改删、一键生成。
+/* 智行 · 清单页：行李清单 / 行前待办，按分类分组，支持勾选、负责人、增改删、模板与箱包。
  * 写入走 ZX.editSection("lists", ...)，不触发行程重算。
  */
 (function () {
@@ -9,11 +9,9 @@
     lastCat: { packing: "证件", todo: "预订" },
     editingId: null,
     armedClear: false,
-    generating: false,
     focusAdd: false,
     editErr: "",
     tplOpen: false,
-    genOpen: false,
     templates: [],
     tplLoading: false,
     tplSaving: false,
@@ -22,7 +20,6 @@
     bagColor: "#c9762b",
     bagArmedDel: false,
     focusBag: false,
-    scene: "",
     exportOpen: false,
     hideDone: false
   };
@@ -198,9 +195,7 @@
     var arr = listsOf(kind);
     if (!arr.length) {
       var msg = kind === "packing" ? "还没有行李清单。" : "还没有行前待办。";
-      return '<div class="lists-empty"><p>' + msg + "</p>" +
-        '<button class="pbtn primary" data-act="gen-toggle"' + (P.generating ? " disabled" : "") + ">" +
-        (P.generating ? "生成中…" : "生成初稿") + "</button></div>";
+      return '<div class="lists-empty"><p>' + msg + "</p></div>";
     }
     var html = CATS[kind].map(function (cat) {
       var all = arr.filter(function (it) { return (it.cat || "其他") === cat; });
@@ -320,14 +315,6 @@
       '<button class="pbtn sm ghost" data-act="export-md">下载 Markdown</button>' +
       '<button class="pbtn sm ghost" data-act="export-csv">下载 CSV</button>' +
       "</div>";
-  }
-
-  var GEN_SCENES = [["", "按行程"], ["海边", "海边"], ["爬山", "爬山"], ["亲子", "亲子"], ["商务", "商务"]];
-  function genPanelHtml() {
-    return '<div class="gen-panel">' + GEN_SCENES.map(function (o) {
-      return '<button class="gen-opt' + (P.scene === o[0] ? " on" : "") + '" data-act="gen-scene" data-scene="' +
-        o[0] + '">' + o[1] + "</button>";
-    }).join("") + "</div>";
   }
 
   function listTitle() {
@@ -473,15 +460,12 @@
           "</div>" +
         "</div>" +
         '<div class="pg-acts">' +
-          '<button class="pbtn primary" data-act="gen-toggle"' + (P.generating ? " disabled" : "") + ">" +
-            (P.generating ? "生成中…" : "生成初稿 ▾") + "</button>" +
           '<button class="pbtn ghost" data-act="tpl-toggle">模板 ▾</button>' +
           '<button class="pbtn ghost" data-act="export-toggle">导出 ▾</button>' +
           '<button class="pbtn ghost danger" data-act="clear-done"' + (hiddenCount ? "" : " disabled") + ">" +
             (P.armedClear ? "再点一次清空" : "清空已完成" + (hiddenCount ? " " + hiddenCount : "")) + "</button>" +
         "</div>" +
       "</header>" +
-      (P.genOpen ? genPanelHtml() : "") +
       (P.exportOpen ? exportPanelHtml() : "") +
       (P.tplOpen ? tplPanelHtml(kind) : "") +
       '<div class="lists-toolbar">' +
@@ -607,32 +591,6 @@
         it.bag_id = bagId;
         it.weight_g = weightG;
       }
-    });
-  }
-
-  function generate() {
-    if (P.generating || !S().tripId) { return; }
-    P.generating = true;
-    render();
-    ZX.api("/api/trips/" + S().tripId + "/lists/generate", {
-      method: "POST",
-      body: { kind: P.tab, tags: P.scene ? [P.scene] : [], travelers: [] }
-    }).then(function (r) {
-      P.generating = false;
-      if (r && r.plan) {
-        if (typeof ZX.pushHist === "function") { ZX.pushHist(); }
-        S().plan = r.plan;
-        S().plan.__tripId = S().tripId;
-        var t = ZX.hmNow();
-        S().lastSaved = t;
-        ZX.setSaveState("已保存 " + t);
-      }
-      ZX.renderAll(true);
-      ZX.toast((r && r.message) || "已生成初稿");
-    }).catch(function (e) {
-      P.generating = false;
-      render();
-      ZX.toast("生成失败：" + e.message);
     });
   }
 
@@ -769,7 +727,6 @@
       P.editingId = null;
       P.armedClear = false;
       P.tplOpen = false;
-      P.genOpen = false;
       P.tplSaving = false;
       P.templates = [];
       P.tplArmedDel = null;
@@ -778,24 +735,9 @@
       render();
       return;
     }
-    if (act === "generate") { generate(); return; }
-    if (act === "gen-toggle") {
-      P.genOpen = !P.genOpen;
-      P.tplOpen = false;
-      P.exportOpen = false;
-      render();
-      return;
-    }
-    if (act === "gen-scene") {
-      P.scene = btn.dataset.scene || "";
-      P.genOpen = false;
-      generate();
-      return;
-    }
     if (act === "export-toggle") {
       P.exportOpen = !P.exportOpen;
       P.tplOpen = false;
-      P.genOpen = false;
       render();
       return;
     }
@@ -809,7 +751,6 @@
     if (act === "export-csv") { downloadCsv(); return; }
     if (act === "tpl-toggle") {
       P.tplOpen = !P.tplOpen;
-      P.genOpen = false;
       P.exportOpen = false;
       if (P.tplOpen) {
         P.tplSaving = false;

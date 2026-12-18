@@ -402,22 +402,67 @@ def recompute(plan, home=None, transport=None):
         day["note"] = _note(day, kept)
         day["transport_cost"] = TRANSPORT_PER_DAY.get(mode, 20)
 
-        # 酒店往返段：第一站之前 / 最后一站之后。没有住宿坐标就不画这两段。
+        # 市内交通：按页面顺序把「住宿 / 景点 / 餐厅」串成逐段路线，路段用真实地点名。
+        # 没有住宿坐标时不画住宿往返；三餐没有坐标时跳过对应路段。
+        stops = []
+        for kind, it in _day_rows(day):
+            if it.get("lng") is None or it.get("lat") is None:
+                continue
+            if kind == "a" and not it.get("skipped"):
+                stops.append({"kind": "a", "item": it, "seq": it.get("seq"),
+                              "lng": it.get("lng"), "lat": it.get("lat"),
+                              "name": it.get("name") or "景点"})
+            elif kind == "m":
+                stops.append({"kind": "m", "item": it, "seq": it.get("seq"),
+                              "lng": it.get("lng"), "lat": it.get("lat"),
+                              "name": it.get("name") or "餐厅"})
+        hotel_name = hotel.get("name") or "住宿"
+        legs = []
+
+        def _add_leg(src, dst, hotel_dir=""):
+            skm = schedule.distance_km((src["lng"], src["lat"]), (dst["lng"], dst["lat"])) or 0
+            if hotel_dir:
+                seg, locked = (hmode, True) if hmode else (mode, False)
+                manual = bool(hmode)
+            else:
+                own = (dst["item"].get("transit_manual") or "").strip() if dst.get("item") else ""
+                seg, locked = (own, True) if own else (mode, False)
+                manual = bool(own)
+            km, tmin, tmode, src_kind = leg_time(
+                seg, skm, (src["lng"], src["lat"]), (dst["lng"], dst["lat"]), locked)
+            key = ("hotel:" + hotel_dir) if hotel_dir else ("seq:%s" % dst.get("seq"))
+            legs.append({
+                "key": key,
+                "from": src["name"], "to": dst["name"],
+                "from_kind": src["kind"], "to_kind": dst["kind"],
+                "to_seq": dst.get("seq") if not hotel_dir else None,
+                "hotel": hotel_dir,
+                "mode": tmode, "manual": manual,
+                "km": round(float(km or 0), 2), "min": int(tmin or 0),
+                "source": src_kind,
+                "estimated": src_kind != "route" or tmode in ("公交", "地铁"),
+            })
+
+        if home_pt and stops:
+            h_node = {"kind": "hotel", "name": hotel_name, "lng": home_pt[0], "lat": home_pt[1]}
+            _add_leg(h_node, stops[0], "in")
+            for i in range(len(stops) - 1):
+                _add_leg(stops[i], stops[i + 1])
+            _add_leg(stops[-1], h_node, "out")
+        elif len(stops) > 1:
+            for i in range(len(stops) - 1):
+                _add_leg(stops[i], stops[i + 1])
+        day["legs"] = legs
+
         day.pop("hotel_leg", None)
-        far = [a for a in kept if a.get("lng") is not None]
-        if home_pt and far:
-            base, locked = (hmode, True) if hmode else (mode, False)
-            p1 = (far[0]["lng"], far[0]["lat"])
-            p2 = (far[-1]["lng"], far[-1]["lat"])
-            s1 = schedule.distance_km(home_pt, p1) or 0
-            s2 = schedule.distance_km(p2, home_pt) or 0
-            k1, m1, t1, _src1 = leg_time(base, s1, home_pt, p1, locked)
-            k2, m2, _t2, _src2 = leg_time(base, s2, p2, home_pt, locked)
+        in_leg = next((l for l in legs if l.get("hotel") == "in"), None)
+        out_leg = next((l for l in legs if l.get("hotel") == "out"), None)
+        if in_leg and out_leg:
             day["hotel_leg"] = {
-                "name": hotel.get("name") or "住宿",
-                "mode": t1, "manual": bool(hmode),
-                "to_first": {"km": round(k1, 2), "min": m1},
-                "from_last": {"km": round(k2, 2), "min": m2},
+                "name": hotel_name,
+                "mode": in_leg["mode"], "manual": bool(hmode),
+                "to_first": {"km": in_leg["km"], "min": in_leg["min"]},
+                "from_last": {"km": out_leg["km"], "min": out_leg["min"]},
             }
         day["description"] = "、".join(a.get("name") or "" for a in kept) or "自由活动"
 

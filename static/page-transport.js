@@ -236,59 +236,111 @@
       (P.busy ? " disabled" : "") + ">" + inherited + opts + "</select>";
   }
 
-  function hotelRows(day, hl) {
-    var hcur = (day.hotel_mode || "").trim();
-    var name = hl.name || "住宿";
-    function srcOf(leg) {
-      var est = ["公交", "地铁"].indexOf(hl.mode) >= 0 || Number(leg.km || 0) < 0.35;
-      return est ? '<i class="est">估</i>' : "路线";
-    }
-    var parts = [
-      { label: "住处 → 首站", tip: "从「" + name + "」到当天第一站", leg: hl.to_first },
-      { label: "末站 → 住处", tip: "从当天最后一站回「" + name + "」", leg: hl.from_last }
-    ].filter(function (x) { return x.leg; });
-    return parts.map(function (x, i) {
-      return '<tr data-thotel="' + day.index + '"' + (i === 0 ? ' data-focus-key="hotel:' + day.index + '"' : "") + ">" +
-        '<td class="lt-name" title="' + esc(x.tip) + '">' + esc(x.label) + "</td>" +
-        "<td>" + selectHtml("hotel", day.index, hcur, 'data-sel="hotel" data-day="' + day.index + '"') + "</td>" +
-        '<td class="lt-num">' + (x.leg.min || 0) + " 分</td>" +
-        '<td class="lt-num">' + (x.leg.km || 0) + " km</td>" +
-        '<td class="lt-src">' + srcOf(x.leg) + "</td></tr>";
-    }).join("");
+  var TRANSIT_CFG = {
+    "步行": { speed: 4.8, overhead: 0, net: 1.25 },
+    "公交": { speed: 15.0, overhead: 8, net: 1.35 },
+    "地铁": { speed: 20.0, overhead: 12, net: 1.30 },
+    "打车": { speed: 28.0, overhead: 5, net: 1.32 },
+    "自驾": { speed: 25.0, overhead: 6, net: 1.30 }
+  };
+
+  function haversineKm(a, b) {
+    var r = 6371, rad = Math.PI / 180;
+    var dp = (b[1] - a[1]) * rad, dl = (b[0] - a[0]) * rad;
+    var h = Math.sin(dp / 2) * Math.sin(dp / 2) +
+      Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * r * Math.asin(Math.sqrt(h));
   }
 
-  function spotLegRows(day) {
-    var rows = ZX.dayRows(day);
-    var prev = null, html = "";
-    rows.forEach(function (r) {
-      if (r.k !== "a") { return; }
+  function estimateLeg(mode, km, locked) {
+    if (!locked && km < 0.3) {
+      return { min: Math.round(km * 60 / 4.8), mode: "步行" };
+    }
+    var cfg = TRANSIT_CFG[mode] || TRANSIT_CFG["公交"];
+    return { min: Math.round(km * cfg.net / cfg.speed * 60 + cfg.overhead), mode: mode || "公交" };
+  }
+
+  /* 老行程还没按新规则重算过：先用直线距离在前端拼出一份带真实地名的路段 */
+  function fallbackLegs(day) {
+    var stops = [];
+    ZX.dayRows(day).forEach(function (r) {
       var it = r.it;
-      if (prev && (it.transit_min || it.transit_km)) {
-        var cur = (it.transit_manual || "").trim();
-        html += '<tr data-tleg="' + day.index + ":" + r.it.seq + '" data-focus-key="leg:' +
-          day.index + ":" + r.it.seq + '" data-seq="' + r.it.seq + '">' +
-          '<td class="lt-name">' + esc(prev.name || "上一站") + " → " + esc(it.name || "") + "</td>" +
-          "<td>" + selectHtml("leg", day.index, cur, 'data-sel="leg" data-day="' + day.index +
-            '" data-seq="' + r.it.seq + '"') + "</td>" +
-          '<td class="lt-num">' + (it.transit_min || 0) + " 分</td>" +
-          '<td class="lt-num">' + (it.transit_km || 0) + " km</td>" +
-          '<td class="lt-src">' + (it.transit_estimated ? '<i class="est">估</i>' : "路线") + "</td></tr>";
+      if (it.lng == null || it.lat == null) { return; }
+      if (r.k === "a" && !it.skipped) {
+        stops.push({ kind: "a", item: it, seq: it.seq, name: it.name || "景点", lng: +it.lng, lat: +it.lat });
+      } else if (r.k === "m") {
+        stops.push({ kind: "m", item: it, seq: it.seq, name: it.name || "餐厅", lng: +it.lng, lat: +it.lat });
       }
-      prev = it;
     });
-    return html;
+    var hotel = plan().hotel || {};
+    var hasHotel = hotel.lng != null && hotel.lat != null && !!stops.length;
+    if (!hasHotel && stops.length < 2) { return []; }
+    var hnode = hasHotel
+      ? { kind: "hotel", name: hotel.name || "住宿", lng: +hotel.lng, lat: +hotel.lat }
+      : null;
+    var dmode = ZX.dayMode(day);
+    var hmode = (day.hotel_mode || "").trim();
+    var legs = [];
+
+    function add(src, dst, hotelDir) {
+      var km = haversineKm([src.lng, src.lat], [dst.lng, dst.lat]);
+      var own = hotelDir ? hmode : ((dst.item && (dst.item.transit_manual || "").trim()) || "");
+      var seg = own || dmode;
+      var got = estimateLeg(seg, km, !!own);
+      legs.push({
+        key: hotelDir ? "hotel:" + hotelDir : "seq:" + dst.seq,
+        from: src.name, to: dst.name,
+        from_kind: src.kind, to_kind: dst.kind,
+        to_seq: hotelDir ? null : dst.seq,
+        hotel: hotelDir || "",
+        mode: got.mode, manual: !!own,
+        km: Math.round(km * 100) / 100, min: got.min,
+        source: "estimate", estimated: true
+      });
+    }
+
+    if (hasHotel) { add(hnode, stops[0], "in"); }
+    for (var i = 0; i < stops.length - 1; i++) { add(stops[i], stops[i + 1], ""); }
+    if (hasHotel) { add(stops[stops.length - 1], hnode, "out"); }
+    return legs;
+  }
+
+  function legRowsHtml(day, legs) {
+    return legs.map(function (leg) {
+      var cur, selectAttr;
+      if (leg.hotel) {
+        cur = (day.hotel_mode || "").trim();
+        selectAttr = 'data-sel="hotel" data-day="' + day.index + '"';
+      } else {
+        var row = leg.to_seq == null ? null : ZX.rowAt(day.index, leg.to_seq);
+        cur = row ? (row.it.transit_manual || "").trim() : "";
+        selectAttr = 'data-sel="leg" data-day="' + day.index + '" data-seq="' + leg.to_seq + '"';
+      }
+      var rowAttrs = leg.hotel
+        ? ' data-thotel="' + day.index + '"' +
+          (leg.hotel === "in" ? ' data-focus-key="hotel:' + day.index + '"' : "")
+        : ' data-tleg="' + day.index + ":" + leg.to_seq +
+          '" data-seq="' + leg.to_seq + '" data-focus-key="leg:' + day.index + ":" + leg.to_seq + '"';
+      return "<tr" + rowAttrs + ">" +
+        '<td class="lt-name" title="' + esc(leg.from + " → " + leg.to) + '">' +
+          '<span class="lt-route">' + esc(leg.from) + '<i class="lt-arr" aria-hidden="true">→</i>' +
+          esc(leg.to) + "</span></td>" +
+        "<td>" + selectHtml("leg", day.index, cur, selectAttr) + "</td>" +
+        '<td class="lt-num">' + (leg.min || 0) + " 分</td>" +
+        '<td class="lt-num">' + (leg.km || 0) + " km</td>" +
+        '<td class="lt-src">' + (leg.estimated ? '<i class="est">估</i>' : "路线") + "</td></tr>";
+    }).join("");
   }
 
   function dayBlockHtml(day) {
     var own = (day.transportation || "").trim();
     var dn = ((Number(day.index) - 1) % 4) + 1;
-    var hotel = day.hotel_leg ? hotelRows(day, day.hotel_leg) : "";
-    var spots = spotLegRows(day);
-    var body = hotel || spots
+    var legs = Array.isArray(day.legs) ? day.legs : fallbackLegs(day);
+    var body = legs.length
       ? '<table class="leg-table"><thead><tr><th>路段</th><th>方式</th><th class="lt-num">用时</th>' +
         '<th class="lt-num">里程</th><th class="lt-src">来源</th></tr></thead>' +
-        "<tbody>" + hotel + spots + "</tbody></table>"
-      : '<div class="tday-empty">这天没有通勤路段</div>';
+        "<tbody>" + legRowsHtml(day, legs) + "</tbody></table>"
+      : '<div class="tday-empty">这天没有可规划的带位置地点（景点或餐厅缺少坐标）</div>';
     var opts = '<option value=""' + (!own ? " selected" : "") + ">跟随整趟（" + esc(ZX.tripMode()) + "）</option>" +
       MODES.map(function (m) {
         return '<option value="' + m + '"' + (own === m ? " selected" : "") + ">" + m + "</option>";

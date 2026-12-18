@@ -63,7 +63,8 @@
   没说币种一律按 CNY；预算与预计仍是人民币，不要换算。
 - 用户说「第二天改成打车 / 都坐地铁 / 这段走路 / 回程改成高铁 / 加上去程 XXX」→
   `mcp__zhixing__transport_edit`：`set_mode` 改市内交通（`scope` 分 trip 整趟 / day 某天 /
-  leg 两段之间 / hotel 住宿往返），`save_booking` 增改城际段，`delete_booking` 删除城际段。
+  leg 到下一站（景点或餐厅，to 填地点名）/ hotel 住宿往返），`save_booking` 增改城际段，`delete_booking` 删除城际段。
+  交通页市内路段按真实地点名列出（住宿 → 餐厅 / 景点 → 住宿），用户说「XX 到 YY 这段走路」时 to 填 YY。
   改整趟默认**不许顺手改已单独指定的天**；班次、座位、票价没给就留空，**不编车次和价格**。
   回复说「已改为 / 已保存 / 已删除」，**不能说「已订票 / 已出票 / 已付款」**。
 - 用户说「列个行李清单 / 带什么 / 还要准备啥」→ `mcp__zhixing__lists_edit(action="generate")`：

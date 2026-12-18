@@ -270,5 +270,57 @@ class ToolAndRecalcTests(unittest.TestCase):
         self.assertIn("intercity_cost", fresh["summary"])
 
 
+class LegListTests(unittest.TestCase):
+    def plan_with_meals(self):
+        plan = base_plan()
+        plan["days"][0]["meals"] = [
+            {"name": "阿芬卤面", "slot": "早餐", "time": "08:00",
+             "lng": 118.582, "lat": 24.911, "seq": 0},
+            {"name": "姜母鸭", "slot": "午餐", "time": "12:00",
+             "lng": 118.586, "lat": 24.916, "seq": 2},
+        ]
+        plan["days"][0]["attractions"][0]["seq"] = 1
+        plan["days"][0]["attractions"][1]["seq"] = 3
+        with no_route():
+            return recalc.recompute(plan)
+
+    def test_legs_use_real_hotel_and_restaurant_names(self):
+        plan = self.plan_with_meals()
+        legs = plan["days"][0]["legs"]
+        pairs = [(l["from"], l["to"]) for l in legs]
+        self.assertEqual(pairs, [
+            ("西街民宿", "阿芬卤面"),
+            ("阿芬卤面", "开元寺"),
+            ("开元寺", "姜母鸭"),
+            ("姜母鸭", "西街"),
+            ("西街", "西街民宿"),
+        ])
+        self.assertEqual(legs[0]["hotel"], "in")
+        self.assertEqual(legs[-1]["hotel"], "out")
+        self.assertEqual(legs[-1]["to"], "西街民宿")
+        self.assertFalse(any(l["manual"] for l in legs))
+
+    def test_meal_leg_override_only_changes_that_leg(self):
+        plan = self.plan_with_meals()
+        plan["days"][0]["meals"][1]["transit_manual"] = "打车"
+        with no_route():
+            fresh = recalc.recompute(plan)
+        legs = fresh["days"][0]["legs"]
+        to_meal = next(l for l in legs if l["to"] == "姜母鸭")
+        self.assertTrue(to_meal["manual"])
+        self.assertEqual(to_meal["mode"], "打车")
+        others = [l for l in legs if l["to"] != "姜母鸭"]
+        self.assertFalse(any(l["manual"] for l in others))
+
+    def test_transport_tool_can_target_restaurant(self):
+        plan = base_plan()
+        plan["days"][0]["meals"] = [{"name": "阿芬卤面", "slot": "早餐", "time": "08:00",
+                                     "lng": 118.582, "lat": 24.911, "seq": 0}]
+        plan, msg = transport.apply(plan, "set_mode",
+                                    {"scope": "leg", "day": 1, "to": "阿芬卤面", "mode": "步行"})
+        self.assertEqual(plan["days"][0]["meals"][0].get("transit_manual"), "步行")
+        self.assertIn("阿芬卤面", msg)
+
+
 if __name__ == "__main__":
     unittest.main()

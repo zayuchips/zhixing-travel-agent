@@ -1414,10 +1414,10 @@ html[data-theme="dark"] .leaflet-container { background: #1b1611; }
 html[data-theme="dark"] .leaflet-control-attribution { background: rgba(23, 19, 15, .78) !important; color: var(--muted); }
 html[data-theme="dark"] .leaflet-control-zoom a { background: var(--panel) !important; color: var(--text) !important; border-color: var(--line) !important; }
 
-/* 键盘焦点 */
+/* 键盘焦点：按钮/链接保留外框；输入框只靠边框或容器提示，不出现内嵌红框 */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input:focus-visible, select:focus-visible, textarea:focus-visible,
-.auth input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.auth input:focus-visible, .af-box input:focus-visible { outline: none; }
 
 /* 行程页：元信息与正文升到可读档（12px / 13.5px） */
 .tb-title span, .save-state, .phead-title span { font-size: 12px; }

@@ -82,17 +82,17 @@ def _set_mode(plan, payload):
         to = str(payload.get("to") or "").strip()
         if not to:
             raise ToolError("改单个路段需要传到达景点名 to")
-        spot = None
-        for a in day.get("attractions") or []:
+        target = None
+        for a in (day.get("attractions") or []) + (day.get("meals") or []):
             if a.get("name") == to:
-                spot = a
+                target = a
                 break
-        if spot is None:
-            raise ToolError("D%s 没有叫「%s」的景点" % (idx, to))
+        if target is None:
+            raise ToolError("D%s 没有叫「%s」的景点或餐厅" % (idx, to))
         if not mode or mode == _day_mode(plan, day):
-            spot.pop("transit_manual", None)
+            target.pop("transit_manual", None)
             return "D%s「%s」这段回到跟随当天（%s）" % (idx, to, _day_mode(plan, day))
-        spot["transit_manual"] = mode
+        target["transit_manual"] = mode
         return "D%s「%s」这段单独用「%s」" % (idx, to, mode)
 
     # scope == "hotel"
@@ -233,12 +233,12 @@ _SCHEMA = {
         "action": {"type": "string", "enum": ["set_mode", "save_booking", "delete_booking"],
                    "description": "set_mode 改市内交通方式 / save_booking 新增或修改城际段 / delete_booking 删除城际段"},
         "scope": {"type": "string", "enum": ["trip", "day", "leg", "hotel"],
-                  "description": "set_mode 时改哪一层：trip 整趟默认 / day 某天 / leg 某两个点之间 / hotel 住宿往返段"},
+                  "description": "set_mode 时改哪一层：trip 整趟默认 / day 某天 / leg 某两个地点之间（景点或餐厅）/ hotel 住宿往返段"},
         "mode": {"type": "string",
                  "description": "出行方式：步行 / 公交 / 地铁 / 打车 / 自驾；day/leg/hotel 层传空串=恢复继承"},
         "day": {"type": "integer", "description": "天序号（scope=day/leg/hotel 或 booking 所属天时必填）"},
         "to": {"type": "string",
-               "description": "到达地：scope=leg 时填到达景点名；save_booking 时填到达站/城市"},
+               "description": "到达地：scope=leg 时填到达的景点或餐厅名；save_booking 时填到达站/城市"},
         "which": {"type": "string", "enum": ["in", "out"],
                   "description": "scope=hotel 时必填：in=住处→首站，out=末站→住处"},
         "booking_id": {"type": "string", "description": "save_booking 要改的段 id（不填=新增）；delete_booking 必填"},

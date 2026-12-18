@@ -209,7 +209,9 @@ html[data-theme="dark"] .tp-card.m-ship { --tp-tone: #62c7c7; }
 }
 .zx-transport .leg-table td { padding: 7px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
 .zx-transport .leg-table tr:last-child td { border-bottom: 0; }
-.zx-transport .leg-table .lt-name { color: var(--text-2); min-width: 130px; }
+.zx-transport .leg-table .lt-name { color: var(--text-2); min-width: 180px; white-space: normal;
+  word-break: break-word; line-height: 1.45; }
+.zx-transport .leg-table .lt-arr { font-style: normal; color: var(--muted); margin: 0 6px; }
 .zx-transport .leg-table .lt-num { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-2); }
 .zx-transport .leg-table .lt-src { white-space: nowrap; color: var(--muted); }
 .leg-sel {
