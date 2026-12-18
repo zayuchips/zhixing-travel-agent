@@ -205,17 +205,35 @@ class Handler(BaseHTTPRequestHandler):
         self._json({"ok": False, "error": message}, code)
 
     def _body(self):
-        try:
-            length = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
+        if getattr(self, "_raw_body", None) is None:
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except (TypeError, ValueError):
+                length = 0
+            self._raw_body = self.rfile.read(length) if length > 0 else b""
+        raw = self._raw_body
+        if not raw:
             return {}
-        if length <= 0:
-            return {}
-        raw = self.rfile.read(length)
         try:
             return json.loads(raw.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return None  # 由调用方返回 400
+
+    def _drain_body(self):
+        """没走 _body() 的接口也要把请求体读掉，否则 keep-alive 连接上
+        残留的 body 会粘到下一条请求行前面（如 POST /api/logout 后的刷新）。"""
+        if getattr(self, "_raw_body", None) is not None:
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            length = 0
+        if length > 0:
+            try:
+                self.rfile.read(length)
+            except Exception:  # noqa: BLE001
+                self.close_connection = True
+        self._raw_body = b""
 
     def _token(self):
         raw = self.headers.get("Cookie") or ""
@@ -229,18 +247,22 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------------- 路由 ----------------
     def _handle(self, method):
+        self._raw_body = None
         try:
-            self._route(method)
-        except ClientGone:
-            pass  # 客户端先走了，安静收场
-        except _GONE:
-            self.close_connection = True
-        except Exception:  # noqa: BLE001
-            traceback.print_exc()
             try:
-                self._error(500, "服务端异常")
-            except (ClientGone,) + _GONE:
+                self._route(method)
+            except ClientGone:
+                pass  # 客户端先走了，安静收场
+            except _GONE:
                 self.close_connection = True
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
+                try:
+                    self._error(500, "服务端异常")
+                except (ClientGone,) + _GONE:
+                    self.close_connection = True
+        finally:
+            self._drain_body()
 
     def do_GET(self):
         self._handle("GET")

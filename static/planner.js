@@ -3535,8 +3535,8 @@
       '<label>飞猪（FlyAI）API Key<input id="set-flyai" type="password" placeholder="留空表示不修改" autocomplete="off"></label>' +
       '<label>智能体模型名<input id="set-pi" placeholder="deepseek-v4.1-flash"></label>' +
       '<label>记忆抽取模型名<input id="set-llm" placeholder="deepseek-v4.1-flash"></label>' +
-      '<div class="row"><button class="primary" id="set-save">保存</button>' +
-      '<button class="ghost" id="do-logout">退出登录</button></div>' +
+      '<div class="row"><button type="button" class="primary" id="set-save">保存</button>' +
+      '<button type="button" class="ghost" id="do-logout">退出登录</button></div>' +
       "</div>");
     api("/api/settings").then(function (r) {
       mask.querySelector("#set-model").placeholder = r.model_set ? "已配置 " + r.model_key + "（留空不改）" : "还没配置";

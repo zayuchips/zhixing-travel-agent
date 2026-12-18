@@ -8,7 +8,6 @@
     tab: "packing",
     lastCat: { packing: "证件", todo: "预订" },
     editingId: null,
-    armedClear: false,
     focusAdd: false,
     editErr: "",
     tplOpen: false,
@@ -459,15 +458,7 @@
               tp.done + "/" + tp.total + "</i></button>" +
           "</div>" +
         "</div>" +
-        '<div class="pg-acts">' +
-          '<button class="pbtn ghost" data-act="tpl-toggle">模板 ▾</button>' +
-          '<button class="pbtn ghost" data-act="export-toggle">导出 ▾</button>' +
-          '<button class="pbtn ghost danger" data-act="clear-done"' + (hiddenCount ? "" : " disabled") + ">" +
-            (P.armedClear ? "再点一次清空" : "清空已完成" + (hiddenCount ? " " + hiddenCount : "")) + "</button>" +
-        "</div>" +
       "</header>" +
-      (P.exportOpen ? exportPanelHtml() : "") +
-      (P.tplOpen ? tplPanelHtml(kind) : "") +
       '<div class="lists-toolbar">' +
         '<div class="lp-sum"><span>已备 <b>' + pg.done + "/" + pg.total + "</b> · " + pg.pct + "%</span>" +
           '<span class="lists-progress" aria-hidden="true"><i style="width:' + pg.pct + '%"></i></span></div>' +
@@ -488,6 +479,21 @@
           '<div class="li-board" data-kind="' + kind + '">' + groupsHtml(kind) + "</div>" +
         "</div>" +
         bagsRailHtml() +
+      "</div>" +
+      '<div class="lists-float-wrap">' +
+        (P.exportOpen ? exportPanelHtml() : "") +
+        (P.tplOpen ? tplPanelHtml(kind) : "") +
+        '<div class="lists-float" role="toolbar" aria-label="清单操作">' +
+          '<button type="button" class="lf-btn' + (P.tplOpen ? " on" : "") + '" data-act="tpl-toggle" aria-expanded="' +
+            (P.tplOpen ? "true" : "false") + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>' +
+            "模板</button>" +
+          '<span class="lf-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="lf-btn' + (P.exportOpen ? " on" : "") + '" data-act="export-toggle" aria-expanded="' +
+            (P.exportOpen ? "true" : "false") + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7.5 10.5 12 15l4.5-4.5"></path><path d="M5 19h14"></path></svg>' +
+            "导出</button>" +
+        "</div>" +
       "</div>";
 
     if (P.focusBag) {
@@ -725,7 +731,6 @@
     if (act === "switch-tab") {
       P.tab = btn.dataset.tab;
       P.editingId = null;
-      P.armedClear = false;
       P.tplOpen = false;
       P.tplSaving = false;
       P.templates = [];
@@ -849,26 +854,6 @@
       });
       ZX.toast("已删除这一项");
       return;
-    }
-    if (act === "clear-done") {
-      var done = listsOf(kind).filter(function (x) { return x.done; });
-      if (!done.length) { ZX.toast("当前没有已完成的条目"); return; }
-      if (P.armedClear) {
-        P.armedClear = false;
-        var n = done.length;
-        ZX.editSection("lists", function (plan) {
-          if (plan.lists && plan.lists[kind]) {
-            plan.lists[kind] = plan.lists[kind].filter(function (x) { return !x.done; });
-          }
-        });
-        ZX.toast("已清空 " + n + " 项已完成的条目");
-      } else {
-        P.armedClear = true;
-        render();
-        setTimeout(function () {
-          if (P.armedClear) { P.armedClear = false; if (S().page === "lists") { render(); } }
-        }, 3000);
-      }
     }
   }
 
