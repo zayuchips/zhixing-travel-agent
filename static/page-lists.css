@@ -244,33 +244,22 @@
   #lists-print .pl-box { font-size: 15px; }
 }
 
-/* ---------- 悬浮操作栏：模板 / 导出（面板浮在栏上方） ---------- */
-.lists-float-wrap { position: fixed; right: 24px; bottom: 24px; z-index: 760;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
-.lists-float-wrap > * { pointer-events: auto; }
-.lists-float { display: inline-flex; align-items: center; gap: 2px; padding: 4px;
-  border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
-  box-shadow: 0 14px 38px var(--shadow), 0 2px 6px rgba(0, 0, 0, .05); }
-.lf-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px;
-  border: 0; border-radius: 999px; background: transparent; color: var(--text-2);
-  font-size: 13px; white-space: nowrap; transition: background .15s ease, color .15s ease; }
-.lf-btn:hover { background: var(--panel-2); color: var(--text); }
-.lf-btn.on { background: var(--text); color: var(--panel); }
-.lf-btn svg { width: 15px; height: 15px; flex: none; }
-.lf-sep { width: 1px; height: 16px; background: var(--line); flex: none; }
-.lists-float-wrap > .tpl-panel,
-.lists-float-wrap > .export-panel {
+/* ---------- 页头右侧：模板 / 导出 按钮与下拉面板 ---------- */
+.lists-acts { position: relative; }
+.lists-acts .pbtn { gap: 6px; }
+.lists-acts .pbtn svg { width: 15px; height: 15px; flex: none; }
+.lists-acts .pbtn.on { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+.lists-acts > .tpl-panel,
+.lists-acts > .export-panel {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
   box-shadow: 0 16px 42px var(--shadow); border-radius: 14px;
-  max-height: min(56vh, 420px); overflow-y: auto;
+  max-height: min(60vh, 420px); overflow-y: auto;
   width: min(340px, calc(100vw - 24px));
 }
-.lists-float-wrap > .export-panel { width: auto; flex-direction: row; }
-@media (max-width: 1000px) {
-  .lists-float-wrap { right: 12px; bottom: 84px; }
-}
+.lists-acts > .export-panel { width: max-content; max-width: calc(100vw - 24px); flex-direction: row; }
 @media (max-width: 560px) {
-  .lists-float-wrap { right: 10px; bottom: 84px; }
-  .lf-btn { height: 36px; padding: 0 13px; font-size: 13px; }
-  .lists-float-wrap > .tpl-panel,
-  .lists-float-wrap > .export-panel { width: min(340px, calc(100vw - 20px)); flex-wrap: wrap; }
+  .lists-acts { width: 100%; }
+  .lists-acts .pg-acts { justify-content: flex-end; }
+  .lists-acts > .tpl-panel,
+  .lists-acts > .export-panel { width: min(340px, calc(100vw - 28px)); flex-wrap: wrap; }
 }

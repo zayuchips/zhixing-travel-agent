@@ -458,6 +458,20 @@
               tp.done + "/" + tp.total + "</i></button>" +
           "</div>" +
         "</div>" +
+        '<div class="lists-acts">' +
+          '<div class="pg-acts">' +
+            '<button type="button" class="pbtn' + (P.tplOpen ? " on" : "") + '" data-act="tpl-toggle" aria-expanded="' +
+              (P.tplOpen ? "true" : "false") + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>' +
+              "模板</button>" +
+            '<button type="button" class="pbtn' + (P.exportOpen ? " on" : "") + '" data-act="export-toggle" aria-expanded="' +
+              (P.exportOpen ? "true" : "false") + '">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7.5 10.5 12 15l4.5-4.5"></path><path d="M5 19h14"></path></svg>' +
+              "导出</button>" +
+          "</div>" +
+          (P.exportOpen ? exportPanelHtml() : "") +
+          (P.tplOpen ? tplPanelHtml(kind) : "") +
+        "</div>" +
       "</header>" +
       '<div class="lists-toolbar">' +
         '<div class="lp-sum"><span>已备 <b>' + pg.done + "/" + pg.total + "</b> · " + pg.pct + "%</span>" +
@@ -479,21 +493,6 @@
           '<div class="li-board" data-kind="' + kind + '">' + groupsHtml(kind) + "</div>" +
         "</div>" +
         bagsRailHtml() +
-      "</div>" +
-      '<div class="lists-float-wrap">' +
-        (P.exportOpen ? exportPanelHtml() : "") +
-        (P.tplOpen ? tplPanelHtml(kind) : "") +
-        '<div class="lists-float" role="toolbar" aria-label="清单操作">' +
-          '<button type="button" class="lf-btn' + (P.tplOpen ? " on" : "") + '" data-act="tpl-toggle" aria-expanded="' +
-            (P.tplOpen ? "true" : "false") + '">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>' +
-            "模板</button>" +
-          '<span class="lf-sep" aria-hidden="true"></span>' +
-          '<button type="button" class="lf-btn' + (P.exportOpen ? " on" : "") + '" data-act="export-toggle" aria-expanded="' +
-            (P.exportOpen ? "true" : "false") + '">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7.5 10.5 12 15l4.5-4.5"></path><path d="M5 19h14"></path></svg>' +
-            "导出</button>" +
-        "</div>" +
       "</div>";
 
     if (P.focusBag) {
