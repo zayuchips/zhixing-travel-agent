@@ -60,7 +60,7 @@ def _tools_payload():
 
 
 def _system_prompt():
-    path = getattr(config, "PI_SYSTEM_PROMPT", "") or "%s/SYSTEM.md" % config.BASE_DIR
+    path = getattr(config, "PI_SYSTEM_PROMPT", "") or "%s/SYSTEM.md" % config.RES_DIR
     try:
         with open(path, "r", encoding="utf-8") as f:
             return f.read()

@@ -5,7 +5,7 @@
     HTML —— 字符串模板，内联样式，双击就能看
     docx —— 手写 OOXML（zip 里塞 [Content_Types].xml / _rels/.rels / word/document.xml）
 
-产物落在 static/guides/ 下，前端直接给下载链接。
+产物落在 data/guides/ 下，前端通过 /static/guides/ 访问下载。
 """
 
 import json
@@ -17,7 +17,7 @@ import zipfile
 
 import config
 
-GUIDE_DIR = os.path.join(config.STATIC_DIR, "guides")
+GUIDE_DIR = config.GUIDES_DIR
 
 
 def _ensure_dir():

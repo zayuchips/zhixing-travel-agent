@@ -1191,8 +1191,14 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------------- 静态文件与导出 ----------------
     def _static(self, rel):
-        rel = os.path.normpath(unquote(rel)).lstrip("/")
-        root = os.path.realpath(config.STATIC_DIR)
+        rel = os.path.normpath(unquote(rel)).lstrip("/\\")
+        # 攻略产物在可写数据目录，URL 仍保持 /static/guides/...
+        head, sep, tail = rel.partition(os.sep)
+        if head == "guides" and sep:
+            root = os.path.realpath(config.GUIDES_DIR)
+            rel = tail
+        else:
+            root = os.path.realpath(config.STATIC_DIR)
         full = os.path.realpath(os.path.join(root, rel))
         # 归一化之后再判断前缀，否则 "/static/../config.py" 会通过字符串前缀检查
         if not (full == root or full.startswith(root + os.sep)) or not os.path.isfile(full):

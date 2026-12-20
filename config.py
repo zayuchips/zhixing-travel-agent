@@ -4,10 +4,33 @@
 所有配置都可以用环境变量覆盖，默认值保证「零安装、零密钥」也能完整跑通。
 """
 import os
+import sys
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
-STATIC_DIR = os.path.join(BASE_DIR, "static")
+# 打包成 exe 后：代码与静态资源在只读的解包目录（RES_DIR），
+# 数据库 / .env / 上传 / 缓存必须落在可写目录（ROOT_DIR，即 exe 所在目录）。
+FROZEN = bool(getattr(sys, "frozen", False))
+if FROZEN:
+    ROOT_DIR = os.path.dirname(os.path.abspath(sys.executable))
+    RES_DIR = getattr(sys, "_MEIPASS", ROOT_DIR)
+else:
+    ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+    RES_DIR = ROOT_DIR
+
+BASE_DIR = RES_DIR  # 兼容旧引用：只读资源根
+DATA_DIR = os.environ.get("ZX_DATA_DIR") or os.path.join(ROOT_DIR, "data")
+STATIC_DIR = os.path.join(RES_DIR, "static")
+GUIDES_DIR = os.path.join(DATA_DIR, "guides")
+
+
+def _data_file(name):
+    """运行时数据优先（用户可改），没有则退回随包资源里的同名文件。"""
+    local = os.path.join(DATA_DIR, name)
+    if os.path.isfile(local):
+        return local
+    return os.path.join(RES_DIR, "data", name)
+
+
+CITIES_FILE = _data_file("cities.json")
 
 
 def _load_dotenv(path):
@@ -29,7 +52,7 @@ def _load_dotenv(path):
         pass
 
 
-_load_dotenv(os.path.join(BASE_DIR, ".env"))
+_load_dotenv(os.path.join(ROOT_DIR, ".env"))
 
 PORT = int(os.environ.get("PORT", "8000"))
 BIND = os.environ.get("BIND", "127.0.0.1")
@@ -98,7 +121,7 @@ EDITABLE = ("DASHSCOPE_API_KEY", "LLM_API_KEY", "AMAP_KEY", "LLM_MODEL", "PI_MOD
 
 
 def env_path():
-    return os.path.join(BASE_DIR, ".env")
+    return os.path.join(ROOT_DIR, ".env")
 
 
 def update_env(updates):

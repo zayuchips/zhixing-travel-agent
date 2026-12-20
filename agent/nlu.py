@@ -44,7 +44,7 @@ def known_cities():
     if _KNOWN is None:
         names = set()
         try:
-            path = os.path.join(config.DATA_DIR, "cities.json")
+            path = config.CITIES_FILE
             with open(path, "r", encoding="utf-8") as f:
                 for city, info in json.load(f).items():
                     names.add(city)

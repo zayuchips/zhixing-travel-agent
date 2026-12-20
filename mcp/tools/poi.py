@@ -44,7 +44,7 @@ _CITIES = None
 def _cities():
     global _CITIES
     if _CITIES is None:
-        path = os.path.join(config.DATA_DIR, "cities.json")
+        path = config.CITIES_FILE
         with open(path, "r", encoding="utf-8") as f:
             _CITIES = json.load(f)
     return _CITIES

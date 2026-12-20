@@ -16,8 +16,7 @@ from .geo import search_city
 
 import config
 
-_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-_CACHE_FILE = os.path.join(_ROOT, "data", "route_cache.json")
+_CACHE_FILE = os.path.join(config.DATA_DIR, "route_cache.json")
 _CACHE_LOCK = threading.Lock()
 _CACHE = None
 _BUDGET = {"left": 0}

@@ -106,7 +106,7 @@ def _args(session_key):
     ]
     # 参赛模式会通过 config.PI_SYSTEM_PROMPT 换成自己的提示词文件
     prompt_file = getattr(config, "PI_SYSTEM_PROMPT", None) or os.path.join(
-        config.BASE_DIR, "SYSTEM.md")
+        config.RES_DIR, "SYSTEM.md")
     if os.path.isfile(prompt_file):
         args += ["--system-prompt", prompt_file]
     if config.PI_PROVIDER:
