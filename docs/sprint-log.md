@@ -43,7 +43,11 @@
 - **站会决策**：验收口径如实写「158 通过 / 0 失败 / 1 跳过（天气条件未触发）」；短信导入不写进特色功能，记入「已移除」与已知局限。
 
 ## 2026-12-20（周日）
-- 待补
+
+- **王尉人（前端 / 全栈）**：新增 `desktop.py`（起服务 + 选端口 + 自动开浏览器 + 首次导入 demo 示例行程）与 `scripts/build_exe.bat`，用 PyInstaller 打出免安装 onedir 版 `dist/Zhixing/Zhixing.exe`（约 30 MB，压缩包 12 MB）；`config.py` 区分只读资源 `RES_DIR` 与可写 `ROOT_DIR/DATA_DIR`（数据库 / `.env` / 上传 / 缓存 / 攻略写 exe 同目录 `data/`），`cities.json` 走随包回退，静态资源与 `SYSTEM.md` 走随包路径；攻略产物改写到 `data/guides`（URL 仍 `/static/guides/...`，兼容旧的路径穿越防护）；新增 `data/demo_seed.json`。
+- **验证（打包版）**：双击逻辑实测——`PORT=8123 Zhixing.exe --new` 约 3–4 秒就绪；`/`、`/static/pages.css` 200；登录 `demo / demo1234` 后 `/api/trips` 返回两份示例行程；`/static/guides/x.html` 200 且 `/static/../config.py` 404；设置接口成功写 exe 目录 `.env`。清掉测试数据后交付。
+- **封超（产品 / 文档）**：README 增补 §3.3.1「打包成 Windows exe」——构建命令、数据位置、首次示例数据、哪些需 Key / 联网、飞猪实时房价需目标机自装 `flyai` CLI（缺失时可手填，不内置 Node）、SmartScreen / onedir 分发注意。
+- **站会决策**：飞猪实时房价不内置 Node / flyai，也不改走非官方 HTTP；分发说明写清前置，缺 CLI 时按钮提示、可手填房价。
 
 ## 2026-12-21（周一）
 - 待补

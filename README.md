@@ -323,6 +323,29 @@ FLYAI_API_KEY=sk-你的飞猪key
 > `render.yaml` 是早期留下的简易方案，只声明 Python 运行时、没装 Node 和 pi，
 > 免费层会走降级模式。要完整智能体请用上面的 Docker 方案。
 
+#### 3.3.1 打包成 Windows exe（可选）
+
+产物是免安装的 onedir 文件夹 `dist/Zhixing/`（约 30 MB），**目标机器不需要装 Python / pip / Node**。双击 `Zhixing.exe` 会起本地服务（8000 被占自动换 8001–8030）并打开默认浏览器；已有实例在跑时只打开浏览器。关闭控制台窗口即停服。
+
+```bat
+python -m pip install pyinstaller
+scripts\build_exe.bat
+```
+
+等价的 PyInstaller 命令（在仓库根执行）：
+
+```bat
+python -m PyInstaller --noconfirm --clean --onedir --console --name Zhixing ^
+  --add-data "static;static" --add-data "SYSTEM.md;." ^
+  --add-data "data/cities.json;data" --add-data "data/demo_seed.json;data" desktop.py
+```
+
+- **数据位置**：打包后 `config.py` 自动切换——只读资源（`static/`、`SYSTEM.md`、`data/cities.json`）从解包目录读；数据库 / `.env` / 上传 / 缓存 / 攻略产物写到 **exe 同目录的 `data/` 与 `.env`**（可用 `ZX_DATA_DIR` 改数据目录）。整个 `Zhixing` 文件夹拷走即可迁移数据。
+- **首次启动**：自动建库、建 `demo / demo1234` 账号，并导入 `data/demo_seed.json` 的两份示例行程（成都 5 天、泉州 2 天）与一个清单模板；之后只有 demo 名下没有行程时才触发。
+- **不装也能用**：四页工作台、记账（手填汇率）、清单模板/箱包、顺路排序、导出、降级对话。**模型对话**需在设置页填模型 API Key（联网）；**高德 POI / 线路明细**填 Key 后生效；地图瓦片、汇率、天气需要联网。
+- **飞猪实时房价需要先装 `flyai` CLI**：目标机器要有 Node 22+ 并执行 `npm i -g @fly-ai/flyai-cli`，在设置页填 `FLYAI_API_KEY`（或 `flyai config set`）；没装时点「实时价」会提示查询失败，住宿价仍可手填，其余功能不受影响。exe 不内置 Node / flyai，也不改走非官方 HTTP。
+- **分发注意**：默认保留控制台窗口方便看日志与停服；要无黑框可改 `--noconsole`（需自行处理 print 与日志）；没有代码签名，首次运行可能被 SmartScreen 提示「更多信息 → 仍要运行」；必须整文件夹拷贝，不能只拷 `Zhixing.exe`；单文件 `--onefile` 启动更慢且更容易被杀软误报，默认不用。
+
 ---
 
 ## 4 功能详解
@@ -483,8 +506,8 @@ FLYAI_API_KEY=sk-你的飞猪key
 ```
 itinerary 卡片生成
       ↓ orchestrator._deliver(cards)   收集 weather / route / hotel / poi 一起传入
-static/guides/trip-2day-<id>.html      独立网页攻略
-static/guides/trip-2day-<id>.docx      Word 文档（手写 OOXML）
+data/guides/trip-2day-<id>.html         独立网页攻略（URL 仍为 /static/guides/...）
+data/guides/trip-2day-<id>.docx         Word 文档（手写 OOXML）
       ↓
 cards 只保留 {"type": "files"}         会话里不再刷天气卡、酒店卡
 ```
@@ -1187,13 +1210,15 @@ zhixing-travel-agent/
 │  ├─ cities.json            9 城 × 8 点位（无 Key 时的降级数据集）
 │  ├─ zhixing.db             运行时生成（不入库）
 │  ├─ pi-sessions/           Pi 会话记录（运行时，不入库）
+│  ├─ guides/                生成的攻略 HTML / docx（运行时，不入库；URL 仍是 /static/guides/...）
 │  └─ uploads/               用户上传（运行时，不入库）
+├─ desktop.py                桌面启动器：起本地服务并自动打开浏览器（打包 exe 的入口）
+├─ scripts/build_exe.bat     重新构建 exe（PyInstaller onedir）
 ├─ static/
 │  ├─ planner.html / planner.css / planner.js   四页工作台壳、路由、ZX 桥
 │  ├─ page-transport.js / page-costs.js / page-lists.js  三个页面模块
 │  ├─ pages.css / page-lists.css               新页面样式（含打印样式）
-│  ├─ index.html / style.css / app.js
-│  └─ guides/                生成的攻略 HTML / docx（运行时，不入库）
+│  └─ index.html / style.css / app.js
 ├─ docs/
 │  ├─ 需求规格说明书.md       按国标 SRS 结构写的需求文档
 │  ├─ 团队展示与选题报告.md
