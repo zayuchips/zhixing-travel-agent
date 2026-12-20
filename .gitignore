@@ -20,6 +20,8 @@ static/guides/*
 build/
 dist/
 *.spec.bak
+# 打包前由 scripts/prepare_vendor.py 生成的内置 Node + flyai（node.exe 不进库）
+vendor/
 
 # Python
 __pycache__/

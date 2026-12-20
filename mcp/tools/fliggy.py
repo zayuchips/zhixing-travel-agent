@@ -39,20 +39,29 @@ _SCHEMA = {
 
 
 def _cli():
+    """返回命令前缀列表：优先随包内置的 node + flyai bundle，退回系统 flyai。"""
+    for base in (os.path.join(config.RES_DIR, "vendor", "flyai"),
+                 os.path.join(config.ROOT_DIR, "vendor", "flyai")):
+        node = os.path.join(base, "node.exe") if os.name == "nt" else os.path.join(base, "node")
+        bundle = os.path.join(base, "flyai-bundle.cjs")
+        if os.path.isfile(node) and os.path.isfile(bundle):
+            return [node, bundle]
     path = shutil.which("flyai")
     if not path:
-        raise ToolError("没装飞猪 CLI。先跑 npm i -g @fly-ai/flyai-cli，"
-                        "再用 flyai config set FLYAI_API_KEY <你的 Key> 配好凭据。")
-    return path
+        raise ToolError("缺少飞猪 CLI（安装 npm i -g @fly-ai/flyai-cli，"
+                        "或换用内置 Node/flyai 的 exe 版本）；住宿价格仍可手填。")
+    return [path]
 
 
 def _call(args, timeout=_TIMEOUT):
     env = dict(os.environ)
     if config.FLYAI_API_KEY:
         env["FLYAI_API_KEY"] = config.FLYAI_API_KEY
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
-        proc = subprocess.run([_cli()] + args, capture_output=True, text=True,
-                              timeout=timeout, env=env, encoding="utf-8", errors="replace")
+        proc = subprocess.run(_cli() + args, capture_output=True, text=True,
+                              timeout=timeout, env=env, encoding="utf-8", errors="replace",
+                              creationflags=flags)
     except subprocess.TimeoutExpired:
         raise ToolError("飞猪接口超时（%d 秒），稍后再试" % timeout)
     out = (proc.stdout or "").strip()

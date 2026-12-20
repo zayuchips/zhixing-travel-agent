@@ -47,7 +47,8 @@
 - **王尉人（前端 / 全栈）**：新增 `desktop.py`（起服务 + 选端口 + 自动开浏览器 + 首次导入 demo 示例行程）与 `scripts/build_exe.bat`，用 PyInstaller 打出免安装 onedir 版 `dist/Zhixing/Zhixing.exe`（约 30 MB，压缩包 12 MB）；`config.py` 区分只读资源 `RES_DIR` 与可写 `ROOT_DIR/DATA_DIR`（数据库 / `.env` / 上传 / 缓存 / 攻略写 exe 同目录 `data/`），`cities.json` 走随包回退，静态资源与 `SYSTEM.md` 走随包路径；攻略产物改写到 `data/guides`（URL 仍 `/static/guides/...`，兼容旧的路径穿越防护）；新增 `data/demo_seed.json`。
 - **验证（打包版）**：双击逻辑实测——`PORT=8123 Zhixing.exe --new` 约 3–4 秒就绪；`/`、`/static/pages.css` 200；登录 `demo / demo1234` 后 `/api/trips` 返回两份示例行程；`/static/guides/x.html` 200 且 `/static/../config.py` 404；设置接口成功写 exe 目录 `.env`。清掉测试数据后交付。
 - **封超（产品 / 文档）**：README 增补 §3.3.1「打包成 Windows exe」——构建命令、数据位置、首次示例数据、哪些需 Key / 联网、飞猪实时房价需目标机自装 `flyai` CLI（缺失时可手填，不内置 Node）、SmartScreen / onedir 分发注意。
-- **站会决策**：飞猪实时房价不内置 Node / flyai，也不改走非官方 HTTP；分发说明写清前置，缺 CLI 时按钮提示、可手填房价。
+- **站会决策**：初版飞猪实时房价不内置 Node / flyai、也不改走非官方 HTTP；随后按用户要求改为内置（见下条追加）。
+- **同日追加（改为内置 Node / flyai）**：新增 `scripts/prepare_vendor.py` 从本机拷贝 `node.exe`（83 MB）与 `@fly-ai/flyai-cli` 的单文件 `flyai-bundle.cjs`（68 KB）到 `vendor/flyai/`；`fliggy.py` 的 `_cli()` 改为命令前缀列表、优先随包 node+bundle、再退系统 `flyai`，子进程加 `CREATE_NO_WINDOW`；`build_exe.bat` 增加 `--add-data "vendor;vendor"`。实测：仅系统 PATH、空 HOME、只传 `FLYAI_API_KEY` 启动 exe，`hotel.quote` 返回飞猪真实报价（¥136）；新包 113 MB（zip 43.6 MB），`vendor/` 不入库。
 
 ## 2026-12-21（周一）
 - 待补
