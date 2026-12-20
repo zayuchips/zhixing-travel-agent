@@ -61,7 +61,7 @@ BIND = os.environ.get("BIND") or ("0.0.0.0" if os.environ.get("PORT") else "127.
 DB_PATH = os.environ.get("DB_PATH", os.path.join(DATA_DIR, "zhixing.db"))
 
 APP_NAME = "智行 · 出行规划智能体"
-APP_VERSION = "3.0.0"
+APP_VERSION = "3.1.0"
 
 # 飞猪（FlyAI）实时房价、高德 Key、模型 Key / 模型名由 refresh() 放进 _DEFAULTS：
 # 每个登录用户可以在设置页填自己的 Key，只覆盖自己那一路请求（见 __getattr__）。

@@ -4,6 +4,16 @@
 > 广东工业大学 计算机学院 计科 24 级 78 班 · 软件工程 · 团队项目
 > 需求文档：[docs/需求规格说明书.md](docs/需求规格说明书.md)　｜　[团队展示与选题报告](docs/团队展示与选题报告.md)　｜　[博客随笔](docs/博客随笔.md)
 
+## 立即体验（v3.1.0）
+
+| 方式 | 入口 | 说明 |
+|---|---|---|
+| **在线预览** | https://zhixing-travel-54058.app.workbuddy.host/?sharecode=CBWLPIWJTA | WorkBuddy 托管，免安装。演示账号 `demo / demo1234`；**不带任何 Key**，注册自己的账号后在「设置」填自己的模型 / 高德 Key 才能用对话与高德数据（四页工作台、记账、模板导出、顺路排序、降级对话不填也能用） |
+| **Windows 免安装 exe** | [Releases · v3.1.0](https://github.com/zayuchips/zhixing-travel-agent/releases/tag/v3.1.0) → `Zhixing-Windows-x64.zip`（约 44 MB，附 `.sha256`） | 解压后双击 `Zhixing.exe`；**内置 Python 运行时 + Node 22 + flyai CLI**，目标机不用装 Python / Node / flyai；数据写 exe 同级 `data/` 与 `.env`；首次启动自动导入示例行程；详见 [§3.3.1](#331-打包成-windows-exe可选) |
+| **源码运行** | `python server.py` | 只用 Python 3 标准库，默认 `http://127.0.0.1:8000`，见 [§2 快速开始](#2-快速开始) |
+
+> 分发渠道说明：exe 作为 **GitHub Releases 附件**发布（仓库不直接存二进制，`dist/`、`vendor/` 在 `.gitignore` 里）。**GitHub Packages** 是 npm / Maven / NuGet / Docker 等包仓库，不能挂 exe 下载；以后若要做容器镜像部署（`ghcr.io`）才用得上它。
+
 用户用自然语言说需求，智能体自己决定查什么、按什么顺序查，调用真实接口拿数据，最后交付一份**能直接发给同伴的攻略文件**——不是只在聊天框里贴一堆卡片。
 
 但它交出去的不是「景点清单」，而是**一条能照着走的时间轴**：每一站都有到达和离开时刻、上一站过来的通勤分钟数；当天闭馆、到那儿已关门、要等超过一小时的点会被跳过并写清原因；排不下的时段就留白，不硬塞。世界知识、用户偏好、现实状态、当次计划四层各管一段，冲突时由系统做取舍，而不是把取舍推回给用户。
@@ -1313,6 +1323,7 @@ Pi 会规范化工具名（点号不合法，转成下划线）。`pi_bridge.py`
 
 | 日期 | 阶段 | 主要内容 |
 |---|---|---|
+| 2026-12-20 | **v3.1.0** | 桌面版与在线预览：PyInstaller onedir exe（内置 Node 22 + flyai CLI 单文件，数据写 exe 同级 `data/` 与 `.env`，首次导入示例行程）；`desktop.py` 启动器与 `scripts/build_exe.bat`；设置页 Key 改为按账号存 `user_settings`（线程级覆盖、模型冷却按 Key 分组、后台标题/记忆继承快照）；有 `PORT` 时默认绑 `0.0.0.0`；WorkBuddy 在线预览（精简目录 `zhixing-online/`，不含任何 Key） |
 | 2026-11-07 上午 | 拉取与对比 | 拉取两个仓库，逐行核对功能差距，产出对比分析文档 |
 | 2026-11-07 下午 | 数据层 S1 | 新增 `poi.py` / `hotel.py`，接入高德；修餐饮重复计费、兴趣打分两档、雨天室内标记丢失 |
 | 2026-11-07 晚 | 引擎 B 方案 | 全量换 Pi（`--mode rpc` + MCP），删掉 `if/elif`；加降级链路、SSE 进度、双击 ESC、长期记忆、设置页、多智能体 |
