@@ -48,6 +48,7 @@
 - **验证（打包版）**：双击逻辑实测——`PORT=8123 Zhixing.exe --new` 约 3–4 秒就绪；`/`、`/static/pages.css` 200；登录 `demo / demo1234` 后 `/api/trips` 返回两份示例行程；`/static/guides/x.html` 200 且 `/static/../config.py` 404；设置接口成功写 exe 目录 `.env`。清掉测试数据后交付。
 - **封超（产品 / 文档）**：README 增补 §3.3.1「打包成 Windows exe」——构建命令、数据位置、首次示例数据、哪些需 Key / 联网、飞猪实时房价需目标机自装 `flyai` CLI（缺失时可手填，不内置 Node）、SmartScreen / onedir 分发注意。
 - **站会决策**：初版飞猪实时房价不内置 Node / flyai、也不改走非官方 HTTP；随后按用户要求改为内置（见下条追加）。
+- **王尉人（前端 / 全栈）**：README 按 v3.1.0 重写（514 行，替换原先 1375 行的多版本拼接内容）：统一为当前实际功能与口径（四页工作台 / 跨页智能体 / 15 工具 / 设置页按账号 Key / exe 与在线预览 / 分发渠道 / 测试 113+158+1 skip / 13/13 / 已知局限），新增 `docs/screenshots/v3/` 当前版截图 8 张，删除过时的 PNG/PDF 导出、旧单页、Pi 必装等描述。
 - **同日追加（改为内置 Node / flyai）**：新增 `scripts/prepare_vendor.py` 从本机拷贝 `node.exe`（83 MB）与 `@fly-ai/flyai-cli` 的单文件 `flyai-bundle.cjs`（68 KB）到 `vendor/flyai/`；`fliggy.py` 的 `_cli()` 改为命令前缀列表、优先随包 node+bundle、再退系统 `flyai`，子进程加 `CREATE_NO_WINDOW`；`build_exe.bat` 增加 `--add-data "vendor;vendor"`。实测：仅系统 PATH、空 HOME、只传 `FLYAI_API_KEY` 启动 exe，`hotel.quote` 返回飞猪真实报价（¥136）；新包 113 MB（zip 43.6 MB），`vendor/` 不入库。
 
 ## 2026-12-21（周一）
