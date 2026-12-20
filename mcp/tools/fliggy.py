@@ -39,13 +39,18 @@ _SCHEMA = {
 
 
 def _cli():
-    """返回命令前缀列表：优先随包内置的 node + flyai bundle，退回系统 flyai。"""
+    """返回命令前缀列表：优先随包 flyai bundle（自带 node 或系统 node），退回系统 flyai。"""
     for base in (os.path.join(config.RES_DIR, "vendor", "flyai"),
                  os.path.join(config.ROOT_DIR, "vendor", "flyai")):
-        node = os.path.join(base, "node.exe") if os.name == "nt" else os.path.join(base, "node")
         bundle = os.path.join(base, "flyai-bundle.cjs")
-        if os.path.isfile(node) and os.path.isfile(bundle):
+        if not os.path.isfile(bundle):
+            continue
+        node = os.path.join(base, "node.exe") if os.name == "nt" else os.path.join(base, "node")
+        if os.path.isfile(node):
             return [node, bundle]
+        system_node = shutil.which("node") or shutil.which("nodejs")
+        if system_node:
+            return [system_node, bundle]
     path = shutil.which("flyai")
     if not path:
         raise ToolError("缺少飞猪 CLI（安装 npm i -g @fly-ai/flyai-cli，"

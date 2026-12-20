@@ -51,5 +51,9 @@
 - **王尉人（前端 / 全栈）**：README 按 v3.1.0 重写（514 行，替换原先 1375 行的多版本拼接内容）：统一为当前实际功能与口径（四页工作台 / 跨页智能体 / 15 工具 / 设置页按账号 Key / exe 与在线预览 / 分发渠道 / 测试 113+158+1 skip / 13/13 / 已知局限），新增 `docs/screenshots/v3/` 当前版截图 8 张，删除过时的 PNG/PDF 导出、旧单页、Pi 必装等描述。
 - **同日追加（改为内置 Node / flyai）**：新增 `scripts/prepare_vendor.py` 从本机拷贝 `node.exe`（83 MB）与 `@fly-ai/flyai-cli` 的单文件 `flyai-bundle.cjs`（68 KB）到 `vendor/flyai/`；`fliggy.py` 的 `_cli()` 改为命令前缀列表、优先随包 node+bundle、再退系统 `flyai`，子进程加 `CREATE_NO_WINDOW`；`build_exe.bat` 增加 `--add-data "vendor;vendor"`。实测：仅系统 PATH、空 HOME、只传 `FLYAI_API_KEY` 启动 exe，`hotel.quote` 返回飞猪真实报价（¥136）；新包 113 MB（zip 43.6 MB），`vendor/` 不入库。
 
+- **同日追加（在线预览数据与 Key 全链路）**：重做 `data/demo_seed.json`——成都 5 天（去程 G1 + 返程 3U8735、酒店确认号、22 笔记账含 USD 8.99 冻结汇率、24 项行李 / 10 项待办 / 3 个箱包、预算 5000、D5 打车覆盖）、泉州 2 天（G1609 / G1610、11 笔记账、15 项行李 / 6 项待办 / 2 个箱包、预算 1200），并补 3 个模板（周末短途 / 冬季 5 日行李 / 高铁出行待办）；城际与预订关联账目、多币种、顺路顺序、路段重算均已核对。
+- **线上部署**：`zhixing-online/` 换新 DB（`DB_PATH=data/zhixing_demo_live.db`，避免旧沙箱 `-wal/-shm` 残留；此前复写同名库导致 `/api/trips` 500）；`mcp/tools/fliggy.py` 的 `_cli()` 支持「目录内 bundle + 系统 node」；`zhixing-online/vendor/flyai/flyai-bundle.cjs` 随部署携带，托管沙箱 Node 可直接跑 FlyAI。不填 Key 时默认设置保持干净。
+- **线上实测（真实 Key，测完已重新发布干净库）**：`/api/trips/1/legs/enrich` 返回「地铁4号线 → 地铁5号线（换乘 1 次）· 63 分 · ¥5」；`hotel.quote` 约 2.4s 返回飞猪真实报价；对话「只回复四个字：模型可用」0.7s 正确回复，带天气工具调用；`demo` 登录后两行程 / 3 模板 / 空设置正常。最终访问链接不变。
+
 ## 2026-12-21（周一）
 - 待补

@@ -5,26 +5,26 @@
    "plan": {
     "destination": "成都",
     "matched": true,
-    "tagline": "按兴趣与口碑排序",
-    "start_date": "2026-12-07",
+    "tagline": "熊猫、火锅与都江堰的 5 天慢旅行",
+    "start_date": "2026-12-28",
     "days_count": 5,
     "interests": [
      "大熊猫",
-     "古街",
-     "美食",
      "火锅",
-     "历史"
+     "博物馆",
+     "古街",
+     "公园"
     ],
     "days": [
      {
       "index": 1,
-      "date": "2026-12-07",
+      "date": "2026-12-28",
       "weekday": "周一",
       "weather": "阴",
       "tmax": 14.8,
       "tmin": 10.9,
       "rain_prob": 37,
-      "theme": "兴趣优先",
+      "theme": "抵达成都 · 轻松开局",
       "note": "1 个点位，16:37–18:17，市内通勤 97 分钟",
       "attractions": [
        {
@@ -60,44 +60,8 @@
       ],
       "meals": [
        {
-        "type": "breakfast",
-        "time": "08:00",
-        "slot": "早餐",
-        "name": "叶婆婆钵钵鸡(太古里店)",
-        "cost": 42,
-        "address": "油篓街48号附1.2号(太古里店)",
-        "poi_id": "B0FFJ3DRVL",
-        "photos": [
-         "https://aos-comment.amap.com/B0FFJ3DRVL/comment/20260323-18008ee976ab54cdfb599e22-5cXZbqS4tHF7keK8ybAhCd.jpg",
-         "https://store.is.autonavi.com/showpic/0399eacfaf9fda050000000741990776?type=pic",
-         "https://store.is.autonavi.com/showpic/72393997d2710af60000002239074991?type=pic"
-        ],
-        "rating": 4.7,
-        "lng": 104.084318,
-        "lat": 30.651005,
-        "seq": 1
-       },
-       {
-        "type": "lunch",
-        "time": "11:30",
-        "slot": "午餐",
-        "name": "翠孃孃老火锅(春熙路老店)",
-        "cost": 102,
-        "address": "永兴巷15号附1号(熊猫邮局旁50米)",
-        "poi_id": "B0KRORQOAQ",
-        "photos": [
-         "https://store.is.autonavi.com/showpic/88678c30257f9168423b01e063561dd0",
-         "https://store.is.autonavi.com/showpic/6b7d94c785ca7ecf0000008508402885?type=pic",
-         "https://store.is.autonavi.com/showpic/1b6417e1b51f49a00000009534214239?type=pic"
-        ],
-        "rating": 4.7,
-        "lng": 104.078075,
-        "lat": 30.661312,
-        "seq": 2
-       },
-       {
         "type": "dinner",
-        "time": "17:30",
+        "time": "18:40",
         "slot": "晚餐",
         "name": "成都美食街(建设巷店)",
         "cost": 46,
@@ -111,7 +75,7 @@
         "rating": 4.7,
         "lng": 104.102816,
         "lat": 30.671142,
-        "seq": 3
+        "seq": 1
        }
       ],
       "transport_cost": 20,
@@ -128,29 +92,7 @@
         "lat": 30.570449
        },
        {
-        "time": "08:00",
-        "slot": "早餐",
-        "name": "叶婆婆钵钵鸡(太古里店)",
-        "cat": "美食",
-        "cost": 42,
-        "hours": 1,
-        "tip": "避开景区门口，往居民区走 300 米",
-        "lng": 104.084318,
-        "lat": 30.651005
-       },
-       {
-        "time": "11:30",
-        "slot": "午餐",
-        "name": "翠孃孃老火锅(春熙路老店)",
-        "cat": "美食",
-        "cost": 102,
-        "hours": 1,
-        "tip": "避开景区门口，往居民区走 300 米",
-        "lng": 104.078075,
-        "lat": 30.661312
-       },
-       {
-        "time": "17:30",
+        "time": "18:40",
         "slot": "晚餐",
         "name": "成都美食街(建设巷店)",
         "cat": "美食",
@@ -159,6 +101,17 @@
         "tip": "避开景区门口，往居民区走 300 米",
         "lng": 104.102816,
         "lat": 30.671142
+       },
+       {
+        "time": "",
+        "slot": "备注",
+        "name": "08:00 广州南乘 G1，06:50 前到站；早餐在高铁上解决，14:30 抵达成都东",
+        "cat": "备注",
+        "cost": 0,
+        "hours": 0,
+        "tip": "",
+        "lng": null,
+        "lat": null
        }
       ],
       "hotel": {
@@ -171,9 +124,15 @@
        "level": "舒适",
        "price_per_night": 450,
        "price_estimated": true,
-       "distance_km": 2.58
+       "distance_km": 2.58,
+       "check_in": "2026-12-28",
+       "check_out": "2027-01-01",
+       "room": "舒适双床房 · 1 间",
+       "confirm": "CDH20261228",
+       "url": "",
+       "note": "含双早，可免费寄存行李；共 4 晚"
       },
-      "accommodation": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)（舒适档，约 450 元/晚，估算）",
+      "accommodation": "成都乐浮青年旅舍 · 4 晚已订（含双早，可寄存行李）",
       "description": "锦城公园",
       "mode": "公交",
       "start_at": "15:00",
@@ -201,57 +160,19 @@
        {
         "key": "seq:1",
         "from": "锦城公园",
-        "to": "叶婆婆钵钵鸡(太古里店)",
+        "to": "成都美食街(建设巷店)",
         "from_kind": "a",
         "to_kind": "m",
         "from_lng": 104.052308,
         "from_lat": 30.570449,
-        "to_lng": 104.084318,
-        "to_lat": 30.651005,
+        "to_lng": 104.102816,
+        "to_lat": 30.671142,
         "to_seq": 1,
         "hotel": "",
         "mode": "公交",
         "manual": false,
-        "km": 13.56,
-        "min": 81,
-        "source": "route",
-        "estimated": true
-       },
-       {
-        "key": "seq:2",
-        "from": "叶婆婆钵钵鸡(太古里店)",
-        "to": "翠孃孃老火锅(春熙路老店)",
-        "from_kind": "m",
-        "to_kind": "m",
-        "from_lng": 104.084318,
-        "from_lat": 30.651005,
-        "to_lng": 104.078075,
-        "to_lat": 30.661312,
-        "to_seq": 2,
-        "hotel": "",
-        "mode": "公交",
-        "manual": false,
-        "km": 2.44,
-        "min": 21,
-        "source": "route",
-        "estimated": true
-       },
-       {
-        "key": "seq:3",
-        "from": "翠孃孃老火锅(春熙路老店)",
-        "to": "成都美食街(建设巷店)",
-        "from_kind": "m",
-        "to_kind": "m",
-        "from_lng": 104.078075,
-        "from_lat": 30.661312,
-        "to_lng": 104.102816,
-        "to_lat": 30.671142,
-        "to_seq": 3,
-        "hotel": "",
-        "mode": "公交",
-        "manual": false,
-        "km": 5.61,
-        "min": 38,
+        "km": 16.07,
+        "min": 95,
         "source": "route",
         "estimated": true
        },
@@ -275,6 +196,12 @@
         "estimated": true
        }
       ],
+      "notes": [
+       {
+        "text": "08:00 广州南乘 G1，06:50 前到站；早餐在高铁上解决，14:30 抵达成都东",
+        "seq": 2
+       }
+      ],
       "hotel_leg": {
        "name": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)",
        "mode": "公交",
@@ -291,13 +218,13 @@
      },
      {
       "index": 2,
-      "date": "2026-12-08",
+      "date": "2026-12-29",
       "weekday": "周二",
       "weather": "小阵雨",
       "tmax": 11.7,
       "tmin": 8.3,
       "rain_prob": 41,
-      "theme": "雨天室内为主",
+      "theme": "春熙路太古里 · 交子公园",
       "note": "2 个点位，09:22–14:06，市内通勤 78 分钟",
       "attractions": [
        {
@@ -358,7 +285,7 @@
         "transit_min": 56,
         "transit_mode": "公交",
         "wait_min": 0,
-        "seq": 4,
+        "seq": 3,
         "transit_source": "route",
         "transit_estimated": true
        }
@@ -416,7 +343,7 @@
         "rating": 4.7,
         "lng": 104.069355,
         "lat": 30.573059,
-        "seq": 3
+        "seq": 4
        }
       ],
       "transport_cost": 20,
@@ -455,17 +382,6 @@
         "lat": 30.570396
        },
        {
-        "time": "17:30",
-        "slot": "晚餐",
-        "name": "悦百味·品质川菜(大魔方店)",
-        "cat": "美食",
-        "cost": 140,
-        "hours": 1,
-        "tip": "避开景区门口，往居民区走 300 米",
-        "lng": 104.069355,
-        "lat": 30.573059
-       },
-       {
         "time": "12:26",
         "slot": "下午",
         "name": "交子公园",
@@ -475,6 +391,17 @@
         "tip": "天府大道北段",
         "lng": 104.072828,
         "lat": 30.582568
+       },
+       {
+        "time": "17:30",
+        "slot": "晚餐",
+        "name": "悦百味·品质川菜(大魔方店)",
+        "cat": "美食",
+        "cost": 140,
+        "hours": 1,
+        "tip": "避开景区门口，往居民区走 300 米",
+        "lng": 104.069355,
+        "lat": 30.573059
        }
       ],
       "hotel": {
@@ -487,9 +414,15 @@
        "level": "舒适",
        "price_per_night": 450,
        "price_estimated": true,
-       "distance_km": 2.58
+       "distance_km": 2.58,
+       "check_in": "2026-12-28",
+       "check_out": "2027-01-01",
+       "room": "舒适双床房 · 1 间",
+       "confirm": "CDH20261228",
+       "url": "",
+       "note": "含双早，可免费寄存行李；共 4 晚"
       },
-      "accommodation": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)（舒适档，约 450 元/晚，估算）",
+      "accommodation": "成都乐浮青年旅舍 · 4 晚已订（含双早，可寄存行李）",
       "description": "春熙路-太古里商圈、交子公园",
       "mode": "公交",
       "transportation": "",
@@ -554,61 +487,62 @@
        {
         "key": "seq:3",
         "from": "烤匠麻辣烤鱼(环球中心店)",
-        "to": "悦百味·品质川菜(大魔方店)",
+        "to": "交子公园",
         "from_kind": "m",
-        "to_kind": "m",
+        "to_kind": "a",
         "from_lng": 104.064356,
         "from_lat": 30.570396,
-        "to_lng": 104.069355,
-        "to_lat": 30.573059,
+        "to_lng": 104.072828,
+        "to_lat": 30.582568,
         "to_seq": 3,
         "hotel": "",
         "mode": "公交",
         "manual": false,
-        "km": 2.62,
-        "min": 22,
+        "km": 3.99,
+        "min": 30,
         "source": "route",
         "estimated": true
        },
        {
         "key": "seq:4",
-        "from": "悦百味·品质川菜(大魔方店)",
-        "to": "交子公园",
-        "from_kind": "m",
-        "to_kind": "a",
-        "from_lng": 104.069355,
-        "from_lat": 30.573059,
-        "to_lng": 104.072828,
-        "to_lat": 30.582568,
+        "from": "交子公园",
+        "to": "悦百味·品质川菜(大魔方店)",
+        "from_kind": "a",
+        "to_kind": "m",
+        "from_lng": 104.072828,
+        "from_lat": 30.582568,
+        "to_lng": 104.069355,
+        "to_lat": 30.573059,
         "to_seq": 4,
         "hotel": "",
         "mode": "公交",
         "manual": false,
-        "km": 2.97,
-        "min": 24,
+        "km": 2.25,
+        "min": 20,
         "source": "route",
         "estimated": true
        },
        {
         "key": "hotel:out",
-        "from": "交子公园",
+        "from": "悦百味·品质川菜(大魔方店)",
         "to": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)",
-        "from_kind": "a",
+        "from_kind": "m",
         "to_kind": "hotel",
-        "from_lng": 104.072828,
-        "from_lat": 30.582568,
+        "from_lng": 104.069355,
+        "from_lat": 30.573059,
         "to_lng": 104.079744,
         "to_lat": 30.668637,
         "to_seq": null,
         "hotel": "out",
         "mode": "公交",
         "manual": false,
-        "km": 10.37,
-        "min": 64,
+        "km": 12.83,
+        "min": 77,
         "source": "route",
         "estimated": true
        }
       ],
+      "notes": [],
       "hotel_leg": {
        "name": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)",
        "mode": "公交",
@@ -618,20 +552,20 @@
         "min": 45
        },
        "from_last": {
-        "km": 10.37,
-        "min": 64
+        "km": 12.83,
+        "min": 77
        }
       }
      },
      {
       "index": 3,
-      "date": "2026-12-09",
+      "date": "2026-12-30",
       "weekday": "周三",
       "weather": "大毛毛雨",
       "tmax": 12.7,
       "tmin": 4.5,
       "rain_prob": 37,
-      "theme": "雨天室内为主",
+      "theme": "博物馆与香香巷",
       "note": "2 个点位，09:39–13:36，市内通勤 66 分钟",
       "attractions": [
        {
@@ -691,33 +625,15 @@
         "transit_min": 27,
         "transit_mode": "公交",
         "wait_min": 0,
-        "seq": 2,
+        "seq": 1,
         "transit_source": "route",
         "transit_estimated": true
        }
       ],
       "meals": [
        {
-        "type": "breakfast",
-        "time": "08:00",
-        "slot": "早餐",
-        "name": "太平张醪糟·非物质文化遗产(都江堰总店)",
-        "cost": 35,
-        "address": "建设路178号",
-        "poi_id": "B0FFLMXS2E",
-        "photos": [
-         "http://store.is.autonavi.com/showpic/7cbd46693e7a65f22177755c0fd22782",
-         "http://store.is.autonavi.com/showpic/ae13383136d686c8ce9195ebfe51820a",
-         "http://store.is.autonavi.com/showpic/edad8f0ee492ac15355afe67ff7f8501"
-        ],
-        "rating": 4.7,
-        "lng": 103.624198,
-        "lat": 30.999799,
-        "seq": 1
-       },
-       {
         "type": "lunch",
-        "time": "11:40",
+        "time": "13:50",
         "slot": "午餐",
         "name": "三色路夜市",
         "cost": 73,
@@ -731,7 +647,7 @@
         "rating": 4.6,
         "lng": 104.084012,
         "lat": 30.590284,
-        "seq": 3
+        "seq": 2
        },
        {
         "type": "dinner",
@@ -749,7 +665,7 @@
         "rating": 4.7,
         "lng": 104.077761,
         "lat": 30.6511,
-        "seq": 4
+        "seq": 3
        }
       ],
       "transport_cost": 20,
@@ -766,17 +682,6 @@
         "lat": 30.636303
        },
        {
-        "time": "08:00",
-        "slot": "早餐",
-        "name": "太平张醪糟·非物质文化遗产(都江堰总店)",
-        "cat": "美食",
-        "cost": 35,
-        "hours": 1,
-        "tip": "避开景区门口，往居民区走 300 米",
-        "lng": 103.624198,
-        "lat": 30.999799
-       },
-       {
         "time": "12:06",
         "slot": "下午",
         "name": "香香巷",
@@ -788,7 +693,7 @@
         "lat": 30.653756
        },
        {
-        "time": "11:40",
+        "time": "13:50",
         "slot": "午餐",
         "name": "三色路夜市",
         "cat": "美食",
@@ -820,9 +725,15 @@
        "level": "舒适",
        "price_per_night": 450,
        "price_estimated": true,
-       "distance_km": 2.58
+       "distance_km": 2.58,
+       "check_in": "2026-12-28",
+       "check_out": "2027-01-01",
+       "room": "舒适双床房 · 1 间",
+       "confirm": "CDH20261228",
+       "url": "",
+       "note": "含双早，可免费寄存行李；共 4 晚"
       },
-      "accommodation": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)（舒适档，约 450 元/晚，估算）",
+      "accommodation": "成都乐浮青年旅舍 · 4 晚已订（含双早，可寄存行李）",
       "description": "四川大学博物馆、香香巷",
       "mode": "公交",
       "transportation": "",
@@ -849,43 +760,24 @@
        {
         "key": "seq:1",
         "from": "四川大学博物馆",
-        "to": "太平张醪糟·非物质文化遗产(都江堰总店)",
+        "to": "香香巷",
         "from_kind": "a",
-        "to_kind": "m",
+        "to_kind": "a",
         "from_lng": 104.090711,
         "from_lat": 30.636303,
-        "to_lng": 103.624198,
-        "to_lat": 30.999799,
+        "to_lng": 104.09007,
+        "to_lat": 30.653756,
         "to_seq": 1,
         "hotel": "",
         "mode": "公交",
         "manual": false,
-        "km": 64.17,
-        "min": 355,
+        "km": 3.57,
+        "min": 27,
         "source": "route",
         "estimated": true
        },
        {
         "key": "seq:2",
-        "from": "太平张醪糟·非物质文化遗产(都江堰总店)",
-        "to": "香香巷",
-        "from_kind": "m",
-        "to_kind": "a",
-        "from_lng": 103.624198,
-        "from_lat": 30.999799,
-        "to_lng": 104.09007,
-        "to_lat": 30.653756,
-        "to_seq": 2,
-        "hotel": "",
-        "mode": "公交",
-        "manual": false,
-        "km": 61.37,
-        "min": 339,
-        "source": "route",
-        "estimated": true
-       },
-       {
-        "key": "seq:3",
         "from": "香香巷",
         "to": "三色路夜市",
         "from_kind": "a",
@@ -894,7 +786,7 @@
         "from_lat": 30.653756,
         "to_lng": 104.084012,
         "to_lat": 30.590284,
-        "to_seq": 3,
+        "to_seq": 2,
         "hotel": "",
         "mode": "公交",
         "manual": false,
@@ -904,7 +796,7 @@
         "estimated": true
        },
        {
-        "key": "seq:4",
+        "key": "seq:3",
         "from": "三色路夜市",
         "to": "龙户人家串串香火锅(春熙路店)",
         "from_kind": "m",
@@ -913,7 +805,7 @@
         "from_lat": 30.590284,
         "to_lng": 104.077761,
         "to_lat": 30.6511,
-        "to_seq": 4,
+        "to_seq": 3,
         "hotel": "",
         "mode": "公交",
         "manual": false,
@@ -942,6 +834,7 @@
         "estimated": true
        }
       ],
+      "notes": [],
       "hotel_leg": {
        "name": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)",
        "mode": "公交",
@@ -958,13 +851,13 @@
      },
      {
       "index": 4,
-      "date": "2026-12-10",
+      "date": "2026-12-31",
       "weekday": "周四",
       "weather": "小毛毛雨",
       "tmax": 12.7,
       "tmin": 5.3,
       "rain_prob": 8,
-      "theme": "雨天室内为主",
+      "theme": "熊猫基地 · 铁像寺水街",
       "note": "3 个点位，10:25–18:18，市内通勤 258 分钟",
       "attractions": [
        {
@@ -1056,7 +949,7 @@
         "transit_min": 24,
         "transit_mode": "公交",
         "wait_min": 0,
-        "seq": 5,
+        "seq": 4,
         "transit_source": "route",
         "transit_estimated": true
        }
@@ -1082,7 +975,7 @@
        },
        {
         "type": "lunch",
-        "time": "11:51",
+        "time": "12:15",
         "slot": "午餐",
         "name": "陈麻婆豆腐(旗舰店)",
         "cost": 71,
@@ -1100,7 +993,7 @@
        },
        {
         "type": "dinner",
-        "time": "17:30",
+        "time": "18:40",
         "slot": "晚餐",
         "name": "喜庭(环球中心店)",
         "cost": 152,
@@ -1114,7 +1007,7 @@
         "rating": 4.5,
         "lng": 104.064683,
         "lat": 30.570713,
-        "seq": 4
+        "seq": 5
        }
       ],
       "transport_cost": 20,
@@ -1142,7 +1035,7 @@
         "lat": 30.740573
        },
        {
-        "time": "11:51",
+        "time": "12:15",
         "slot": "午餐",
         "name": "陈麻婆豆腐(旗舰店)",
         "cat": "美食",
@@ -1164,17 +1057,6 @@
         "lat": 30.563054
        },
        {
-        "time": "17:30",
-        "slot": "晚餐",
-        "name": "喜庭(环球中心店)",
-        "cat": "美食",
-        "cost": 152,
-        "hours": 1,
-        "tip": "避开景区门口，往居民区走 300 米",
-        "lng": 104.064683,
-        "lat": 30.570713
-       },
-       {
         "time": "16:38",
         "slot": "下午",
         "name": "铁像寺水街",
@@ -1184,6 +1066,17 @@
         "tip": "铁像寺路88号",
         "lng": 104.050038,
         "lat": 30.557844
+       },
+       {
+        "time": "18:40",
+        "slot": "晚餐",
+        "name": "喜庭(环球中心店)",
+        "cat": "美食",
+        "cost": 152,
+        "hours": 1,
+        "tip": "避开景区门口，往居民区走 300 米",
+        "lng": 104.064683,
+        "lat": 30.570713
        }
       ],
       "hotel": {
@@ -1196,9 +1089,15 @@
        "level": "舒适",
        "price_per_night": 450,
        "price_estimated": true,
-       "distance_km": 2.58
+       "distance_km": 2.58,
+       "check_in": "2026-12-28",
+       "check_out": "2027-01-01",
+       "room": "舒适双床房 · 1 间",
+       "confirm": "CDH20261228",
+       "url": "",
+       "note": "含双早，可免费寄存行李；共 4 晚"
       },
-      "accommodation": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)（舒适档，约 450 元/晚，估算）",
+      "accommodation": "成都乐浮青年旅舍 · 4 晚已订（含双早，可寄存行李）",
       "description": "成都大熊猫繁育研究基地、桂溪生态公园、铁像寺水街",
       "mode": "公交",
       "transportation": "",
@@ -1282,32 +1181,32 @@
        {
         "key": "seq:4",
         "from": "桂溪生态公园",
-        "to": "喜庭(环球中心店)",
+        "to": "铁像寺水街",
         "from_kind": "a",
-        "to_kind": "m",
+        "to_kind": "a",
         "from_lng": 104.067314,
         "from_lat": 30.563054,
-        "to_lng": 104.064683,
-        "to_lat": 30.570713,
+        "to_lng": 104.050038,
+        "to_lat": 30.557844,
         "to_seq": 4,
         "hotel": "",
         "mode": "公交",
         "manual": false,
-        "km": 2.04,
-        "min": 19,
+        "km": 2.98,
+        "min": 24,
         "source": "route",
         "estimated": true
        },
        {
         "key": "seq:5",
-        "from": "喜庭(环球中心店)",
-        "to": "铁像寺水街",
-        "from_kind": "m",
-        "to_kind": "a",
-        "from_lng": 104.064683,
-        "from_lat": 30.570713,
-        "to_lng": 104.050038,
-        "to_lat": 30.557844,
+        "from": "铁像寺水街",
+        "to": "喜庭(环球中心店)",
+        "from_kind": "a",
+        "to_kind": "m",
+        "from_lng": 104.050038,
+        "from_lat": 30.557844,
+        "to_lng": 104.064683,
+        "to_lat": 30.570713,
         "to_seq": 5,
         "hotel": "",
         "mode": "公交",
@@ -1319,24 +1218,25 @@
        },
        {
         "key": "hotel:out",
-        "from": "铁像寺水街",
+        "from": "喜庭(环球中心店)",
         "to": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)",
-        "from_kind": "a",
+        "from_kind": "m",
         "to_kind": "hotel",
-        "from_lng": 104.050038,
-        "from_lat": 30.557844,
+        "from_lng": 104.064683,
+        "from_lat": 30.570713,
         "to_lng": 104.079744,
         "to_lat": 30.668637,
         "to_seq": null,
         "hotel": "out",
         "mode": "公交",
         "manual": false,
-        "km": 14.57,
-        "min": 87,
-        "source": "route",
+        "km": 10.98,
+        "min": 67,
+        "source": "estimate",
         "estimated": true
        }
       ],
+      "notes": [],
       "hotel_leg": {
        "name": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)",
        "mode": "公交",
@@ -1346,27 +1246,27 @@
         "min": 30
        },
        "from_last": {
-        "km": 14.57,
-        "min": 87
+        "km": 10.98,
+        "min": 67
        }
       }
      },
      {
       "index": 5,
-      "date": "2026-12-11",
+      "date": "2027-01-01",
       "weekday": "周五",
       "weather": "阴",
       "tmax": 12.3,
       "tmin": 5.9,
       "rain_prob": 2,
-      "theme": "兴趣优先",
-      "note": "2 个点位，14:36–16:29，市内通勤 359 分钟",
+      "theme": "都江堰一日游 · 晚间返程",
+      "note": "2 个点位，11:48–13:25，市内通勤 175 分钟",
       "attractions": [
        {
-        "time": "14:36",
-        "arrival": "14:36",
-        "departure": "15:21",
-        "slot": "下午",
+        "time": "11:48",
+        "arrival": "11:48",
+        "departure": "12:33",
+        "slot": "上午",
         "name": "城隍庙",
         "poi_id": "B0FFHUDM0Z",
         "category": "风景名胜;风景名胜;寺庙道观",
@@ -1385,18 +1285,18 @@
         "visit_duration": 45,
         "ticket_price": 0,
         "indoor": false,
-        "transit_km": 60.7,
-        "transit_min": 336,
-        "transit_mode": "公交",
+        "transit_km": 57.66,
+        "transit_min": 168,
+        "transit_mode": "打车",
         "wait_min": 0,
         "seq": 1,
-        "transit_source": "route",
+        "transit_source": "estimate",
         "transit_estimated": true
        },
        {
-        "time": "15:44",
-        "arrival": "15:44",
-        "departure": "16:29",
+        "time": "12:40",
+        "arrival": "12:40",
+        "departure": "13:25",
         "slot": "下午",
         "name": "都江堰景区二王庙",
         "poi_id": "B001C7TZXO",
@@ -1416,12 +1316,12 @@
         "visit_duration": 45,
         "ticket_price": 0,
         "indoor": false,
-        "transit_km": 2.7,
-        "transit_min": 23,
-        "transit_mode": "公交",
+        "transit_km": 0.8,
+        "transit_min": 7,
+        "transit_mode": "打车",
         "wait_min": 0,
-        "seq": 3,
-        "transit_source": "route",
+        "seq": 2,
+        "transit_source": "estimate",
         "transit_estimated": true
        }
       ],
@@ -1445,26 +1345,8 @@
         "seq": 0
        },
        {
-        "type": "lunch",
-        "time": "15:14",
-        "slot": "午餐",
-        "name": "超级姜胖胖韩式自助烤肉(环球中心)",
-        "cost": 67,
-        "address": "天府大道北段1700号环球购物中心E5门负一层B1c26",
-        "poi_id": "B0LUCCX2S3",
-        "photos": [
-         "https://aos-comment.amap.com/B0LUCCX2S3/comment/4E150B2A_B936_4CF4_A97D_8E8DFC36F4EB_L0_001_309_67_1769251212520_44272955.jpg",
-         "https://aos-comment.amap.com/B0LUCCX2S3/comment/content_media_external_file_100028142_1773299447323_00392955.jpg",
-         "https://store.is.autonavi.com/showpic/1db9a9bc31a070e60000000652476486?type=pic"
-        ],
-        "rating": 4.5,
-        "lng": 104.064752,
-        "lat": 30.571208,
-        "seq": 2
-       },
-       {
         "type": "dinner",
-        "time": "17:30",
+        "time": "17:40",
         "slot": "晚餐",
         "name": "魏斯理汉堡(成都金牛万达广场店)",
         "cost": 51,
@@ -1478,10 +1360,10 @@
         "rating": 4.7,
         "lng": 104.075772,
         "lat": 30.685571,
-        "seq": 4
+        "seq": 3
        }
       ],
-      "transport_cost": 20,
+      "transport_cost": 90,
       "items": [
        {
         "time": "08:00",
@@ -1495,8 +1377,8 @@
         "lat": 30.65267
        },
        {
-        "time": "14:36",
-        "slot": "下午",
+        "time": "11:48",
+        "slot": "上午",
         "name": "城隍庙",
         "cat": "景点",
         "cost": 0,
@@ -1506,18 +1388,7 @@
         "lat": 31.00016
        },
        {
-        "time": "15:14",
-        "slot": "午餐",
-        "name": "超级姜胖胖韩式自助烤肉(环球中心)",
-        "cat": "美食",
-        "cost": 67,
-        "hours": 1,
-        "tip": "避开景区门口，往居民区走 300 米",
-        "lng": 104.064752,
-        "lat": 30.571208
-       },
-       {
-        "time": "15:44",
+        "time": "12:40",
         "slot": "下午",
         "name": "都江堰景区二王庙",
         "cat": "景点",
@@ -1528,7 +1399,7 @@
         "lat": 31.005773
        },
        {
-        "time": "17:30",
+        "time": "17:40",
         "slot": "晚餐",
         "name": "魏斯理汉堡(成都金牛万达广场店)",
         "cat": "美食",
@@ -1537,12 +1408,23 @@
         "tip": "避开景区门口，往居民区走 300 米",
         "lng": 104.075772,
         "lat": 30.685571
+       },
+       {
+        "time": "",
+        "slot": "备注",
+        "name": "21:25 天府机场乘 3U8735 返程，17:40 吃完晚饭打车去机场",
+        "cat": "备注",
+        "cost": 0,
+        "hours": 0,
+        "tip": "",
+        "lng": null,
+        "lat": null
        }
       ],
       "accommodation": "返程，无需住宿",
       "description": "城隍庙、都江堰景区二王庙",
-      "mode": "公交",
-      "transportation": "",
+      "mode": "打车",
+      "transportation": "打车",
       "legs": [
        {
         "key": "hotel:in",
@@ -1556,11 +1438,11 @@
         "to_lat": 30.65267,
         "to_seq": null,
         "hotel": "in",
-        "mode": "公交",
+        "mode": "打车",
         "manual": false,
-        "km": 2.94,
-        "min": 24,
-        "source": "route",
+        "km": 1.88,
+        "min": 10,
+        "source": "estimate",
         "estimated": true
        },
        {
@@ -1575,53 +1457,34 @@
         "to_lat": 31.00016,
         "to_seq": 1,
         "hotel": "",
-        "mode": "公交",
+        "mode": "打车",
         "manual": false,
-        "km": 61.6,
-        "min": 341,
-        "source": "route",
+        "km": 58.36,
+        "min": 170,
+        "source": "estimate",
         "estimated": true
        },
        {
         "key": "seq:2",
         "from": "城隍庙",
-        "to": "超级姜胖胖韩式自助烤肉(环球中心)",
+        "to": "都江堰景区二王庙",
         "from_kind": "a",
-        "to_kind": "m",
+        "to_kind": "a",
         "from_lng": 103.615409,
         "from_lat": 31.00016,
-        "to_lng": 104.064752,
-        "to_lat": 30.571208,
+        "to_lng": 103.61021,
+        "to_lat": 31.005773,
         "to_seq": 2,
         "hotel": "",
-        "mode": "公交",
+        "mode": "打车",
         "manual": false,
-        "km": 71.55,
-        "min": 394,
-        "source": "route",
+        "km": 0.8,
+        "min": 7,
+        "source": "estimate",
         "estimated": true
        },
        {
         "key": "seq:3",
-        "from": "超级姜胖胖韩式自助烤肉(环球中心)",
-        "to": "都江堰景区二王庙",
-        "from_kind": "m",
-        "to_kind": "a",
-        "from_lng": 104.064752,
-        "from_lat": 30.571208,
-        "to_lng": 103.61021,
-        "to_lat": 31.005773,
-        "to_seq": 3,
-        "hotel": "",
-        "mode": "公交",
-        "manual": false,
-        "km": 75.74,
-        "min": 417,
-        "source": "route",
-        "estimated": true
-       },
-       {
-        "key": "seq:4",
         "from": "都江堰景区二王庙",
         "to": "魏斯理汉堡(成都金牛万达广场店)",
         "from_kind": "a",
@@ -1630,13 +1493,13 @@
         "from_lat": 31.005773,
         "to_lng": 104.075772,
         "to_lat": 30.685571,
-        "to_seq": 4,
+        "to_seq": 3,
         "hotel": "",
-        "mode": "公交",
+        "mode": "打车",
         "manual": false,
-        "km": 62.19,
-        "min": 344,
-        "source": "route",
+        "km": 56.95,
+        "min": 166,
+        "source": "estimate",
         "estimated": true
        },
        {
@@ -1651,50 +1514,59 @@
         "to_lat": 30.668637,
         "to_seq": null,
         "hotel": "out",
-        "mode": "公交",
+        "mode": "打车",
         "manual": false,
-        "km": 3.61,
-        "min": 27,
-        "source": "route",
+        "km": 1.92,
+        "min": 10,
+        "source": "estimate",
         "estimated": true
        }
       ],
+      "notes": [
+       {
+        "text": "21:25 天府机场乘 3U8735 返程，17:40 吃完晚饭打车去机场",
+        "seq": 4
+       }
+      ],
+      "hotel": null,
+      "leave_by": "20:25",
       "hotel_leg": {
        "name": "成都乐浮青年旅舍Nova Traveller's Lodge(Chengdu Nova Youth Hostel)",
-       "mode": "公交",
+       "mode": "打车",
        "manual": false,
        "to_first": {
-        "km": 2.94,
-        "min": 24
+        "km": 1.88,
+        "min": 10
        },
        "from_last": {
-        "km": 3.61,
-        "min": 27
+        "km": 1.92,
+        "min": 10
        }
       }
      }
     ],
     "summary": {
      "ticket_cost": 0,
-     "food_cost": 1175,
+     "food_cost": 929,
      "hotel_cost": 1800,
-     "transport_cost": 100,
-     "total_cost": 3075,
+     "transport_cost": 170,
+     "total_cost": 2899,
      "currency": "CNY",
-     "per_day": 615,
+     "per_day": 580,
      "notes": [
       "门票按高德人均消费字段累计，多数景点该字段为空，实际以景区公示为准",
-      "酒店价格为按档次估算，非实时房价",
-      "市内交通按「公交」估算，不含城际大交通"
+      "住宿已订：青年旅舍 4 晚 × ¥450（含双早）",
+      "市内交通按公交 / 打车估算；配置高德 Key 后交通页自动补全线路明细"
      ],
-     "budget": 4000,
+     "budget": 5000,
      "budget_ok": true,
-     "intercity_cost": 520,
-     "grand_total": 3595
+     "intercity_cost": 1200,
+     "grand_total": 4099
     },
     "tips": [
-     "门票与预约：博物馆类多为免费但需提前 1-3 天实名预约",
-     "行程里有周一：国内博物馆、部分纪念馆周一闭馆，出发前在官方渠道确认一下"
+     "门票与预约：博物馆类多为免费但需提前 1–3 天实名预约，按预约时段入场",
+     "大熊猫基地建议 8:30 前入园，想看花花要直奔幼年大熊猫别墅",
+     "1 月初成都湿冷，带薄羽绒和折叠伞；都江堰早晚温差比市区大"
     ],
     "poi_source": "amap",
     "hotel": {
@@ -1706,8 +1578,14 @@
      "rating": 4.8,
      "level": "舒适",
      "price_per_night": 450,
-     "price_estimated": true,
-     "distance_km": 2.58
+     "price_estimated": false,
+     "distance_km": 2.58,
+     "check_in": "2026-12-28",
+     "check_out": "2027-01-01",
+     "room": "舒适双床房 · 1 间",
+     "confirm": "CDH20261228",
+     "url": "",
+     "note": "含双早，可免费寄存行李；共 4 晚"
     },
     "weather_source": "open-meteo.com",
     "sources": [
@@ -1730,9 +1608,7 @@
       "fallback": false
      }
     ],
-    "transit_note": "通勤耗时为直线距离 × 路网系数估算，非实时路况",
-    "revise_note": "D1 删掉 1 个点位；D2 删掉 1 个点位；D3 删掉 1 个点位；D1 增加「锦城公园」",
-    "revised": true,
+    "transit_note": "市内通勤为估算值；配置高德 Key 后交通页会自动补全公交 / 地铁线路明细",
     "local_transport": "公交",
     "bookings": [
      {
@@ -1746,14 +1622,39 @@
       "seat": "05车12A",
       "from": "广州南",
       "to": "成都东",
-      "depart_date": "2026-12-07",
+      "depart_date": "2026-12-28",
       "depart": "08:00",
-      "arrive_date": "",
+      "arrive_date": "2026-12-28",
       "arrive": "14:30",
       "price": 520,
       "confirm": "E123456",
       "url": "",
-      "note": "",
+      "note": "提前 30 分钟到广州南站",
+      "travelers": [
+       "我"
+      ],
+      "files": [],
+      "segments": []
+     },
+     {
+      "id": "bk-demo-cd-out",
+      "kind": "out",
+      "type": "flight",
+      "status": "confirmed",
+      "day": 5,
+      "mode": "飞机",
+      "code": "3U8735",
+      "seat": "32A",
+      "from": "成都天府",
+      "to": "广州白云",
+      "depart_date": "2027-01-01",
+      "depart": "21:25",
+      "arrive_date": "2027-01-01",
+      "arrive": "23:55",
+      "price": 680,
+      "confirm": "NK7X2P",
+      "url": "",
+      "note": "提前 2 小时到天府机场值机",
       "travelers": [
        "我"
       ],
@@ -1771,9 +1672,9 @@
        "assignee": "我",
        "done": true,
        "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
+       "auto": false,
+       "bag_id": "bag-cd-daypack",
+       "weight_g": 50
       },
       {
        "id": "p2",
@@ -1782,73 +1683,169 @@
        "qty": 1,
        "assignee": "",
        "done": false,
-       "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
+       "note": "部分老店只收现金",
+       "auto": false,
+       "bag_id": "bag-cd-daypack",
+       "weight_g": 50
       },
       {
        "id": "p3",
+       "text": "学生证",
+       "cat": "证件",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "景区 / 高铁优惠可能用到",
+       "auto": false,
+       "bag_id": "bag-cd-daypack",
+       "weight_g": 30
+      },
+      {
+       "id": "p4",
        "text": "手机充电器",
        "cat": "电子",
        "qty": 1,
        "assignee": "",
        "done": true,
        "note": "",
-       "auto": true,
-       "bag_id": "b1700000000001",
+       "auto": false,
+       "bag_id": "bag-cd-backpack",
        "weight_g": 120
       },
       {
-       "id": "p4",
-       "text": "充电宝",
-       "cat": "电子",
-       "qty": 1,
-       "assignee": "我",
-       "done": false,
-       "note": "",
-       "auto": true,
-       "bag_id": "b1700000000001",
-       "weight_g": 250
-      },
-      {
        "id": "p5",
-       "text": "数据线",
+       "text": "充电宝",
        "cat": "电子",
        "qty": 1,
        "assignee": "",
        "done": false,
-       "note": "",
+       "note": "20000mAh 以内，随身携带不可托运",
        "auto": true,
-       "bag_id": "",
-       "weight_g": 0
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 250
       },
       {
        "id": "p6",
+       "text": "数据线",
+       "cat": "电子",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 30
+      },
+      {
+       "id": "p7",
+       "text": "相机 + 备用电池",
+       "cat": "电子",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "拍熊猫和都江堰",
+       "auto": false,
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 620
+      },
+      {
+       "id": "p8",
+       "text": "耳机",
+       "cat": "电子",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-cd-daypack",
+       "weight_g": 60
+      },
+      {
+       "id": "p9",
+       "text": "薄羽绒服",
+       "cat": "衣物",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "1 月成都湿冷，随身穿一件",
+       "auto": false,
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 680
+      },
+      {
+       "id": "p10",
+       "text": "卫衣",
+       "cat": "衣物",
+       "qty": 2,
+       "assignee": "",
+       "done": false,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-cd-carryon",
+       "weight_g": 450
+      },
+      {
+       "id": "p11",
+       "text": "换洗内衣袜子",
+       "cat": "衣物",
+       "qty": 3,
+       "assignee": "",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-cd-carryon",
+       "weight_g": 90
+      },
+      {
+       "id": "p12",
+       "text": "舒适运动鞋",
+       "cat": "衣物",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "熊猫基地和都江堰要走很多路",
+       "auto": false,
+       "bag_id": "bag-cd-carryon",
+       "weight_g": 750
+      },
+      {
+       "id": "p13",
+       "text": "围巾手套",
+       "cat": "衣物",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "都江堰早晚温差大",
+       "auto": false,
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 180
+      },
+      {
+       "id": "p14",
        "text": "牙刷牙膏",
        "cat": "洗护",
        "qty": 1,
        "assignee": "",
        "done": false,
        "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
+       "auto": false,
+       "bag_id": "bag-cd-carryon",
+       "weight_g": 110
       },
       {
-       "id": "p7",
-       "text": "毛巾",
+       "id": "p15",
+       "text": "洗面奶 / 护肤品分装",
        "cat": "洗护",
        "qty": 1,
        "assignee": "",
        "done": false,
        "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
+       "auto": false,
+       "bag_id": "bag-cd-carryon",
+       "weight_g": 220
       },
       {
-       "id": "p8",
+       "id": "p16",
        "text": "防晒霜",
        "cat": "洗护",
        "qty": 1,
@@ -1856,116 +1853,104 @@
        "done": false,
        "note": "",
        "auto": true,
-       "bag_id": "",
-       "weight_g": 0
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 80
       },
       {
-       "id": "p9",
-       "text": "常用药",
-       "cat": "药品",
-       "qty": 1,
+       "id": "p17",
+       "text": "湿巾 / 纸巾",
+       "cat": "洗护",
+       "qty": 2,
        "assignee": "",
-       "done": false,
-       "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
-      },
-      {
-       "id": "p10",
-       "text": "创可贴",
-       "cat": "药品",
-       "qty": 1,
-       "assignee": "",
-       "done": false,
-       "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
-      },
-      {
-       "id": "p11",
-       "text": "纸巾",
-       "cat": "其他",
-       "qty": 1,
-       "assignee": "",
-       "done": false,
-       "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
-      },
-      {
-       "id": "p12",
-       "text": "水杯",
-       "cat": "其他",
-       "qty": 1,
-       "assignee": "",
-       "done": false,
-       "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
-      },
-      {
-       "id": "p13",
-       "text": "换洗衣物（4 套）",
-       "cat": "衣物",
-       "qty": 1,
-       "assignee": "",
-       "done": false,
-       "note": "",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
-      },
-      {
-       "id": "p14",
-       "text": "雨伞或雨衣",
-       "cat": "其他",
-       "qty": 1,
-       "assignee": "",
-       "done": false,
-       "note": "行程有雨天",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
-      },
-      {
-       "id": "p15",
-       "text": "防水鞋套",
-       "cat": "其他",
-       "qty": 1,
-       "assignee": "",
-       "done": false,
-       "note": "行程有雨天",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
-      },
-      {
-       "id": "p16",
-       "text": "保暖外套",
-       "cat": "衣物",
-       "qty": 1,
-       "assignee": "",
-       "done": false,
-       "note": "最低 4.5℃",
-       "auto": true,
-       "bag_id": "",
-       "weight_g": 0
-      },
-      {
-       "id": "p9001",
-       "text": "笔记本电脑",
-       "cat": "电子",
-       "qty": 1,
-       "assignee": "我",
        "done": false,
        "note": "",
        "auto": false,
-       "bag_id": "b1700000000001",
-       "weight_g": 1500
+       "bag_id": "bag-cd-daypack",
+       "weight_g": 60
+      },
+      {
+       "id": "p18",
+       "text": "折叠伞",
+       "cat": "其他",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "1 月成都多小雨",
+       "auto": true,
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 280
+      },
+      {
+       "id": "p19",
+       "text": "感冒灵 / 肠胃药",
+       "cat": "药品",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-cd-daypack",
+       "weight_g": 90
+      },
+      {
+       "id": "p20",
+       "text": "创可贴",
+       "cat": "药品",
+       "qty": 5,
+       "assignee": "",
+       "done": false,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-cd-daypack",
+       "weight_g": 10
+      },
+      {
+       "id": "p21",
+       "text": "折叠购物袋",
+       "cat": "其他",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "装火锅底料和伴手礼",
+       "auto": false,
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 50
+      },
+      {
+       "id": "p22",
+       "text": "保温杯",
+       "cat": "其他",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 320
+      },
+      {
+       "id": "p23",
+       "text": "颈枕",
+       "cat": "其他",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "高铁 6 小时用得上",
+       "auto": false,
+       "bag_id": "bag-cd-backpack",
+       "weight_g": 220
+      },
+      {
+       "id": "p24",
+       "text": "便携洗衣液",
+       "cat": "洗护",
+       "qty": 2,
+       "assignee": "",
+       "done": false,
+       "note": "青旅连住 4 晚",
+       "auto": false,
+       "bag_id": "bag-cd-carryon",
+       "weight_g": 60
       }
      ],
      "todo": [
@@ -1974,10 +1959,10 @@
        "text": "核对身份证与车票/机票信息",
        "cat": "证件",
        "qty": 1,
-       "assignee": "",
+       "assignee": "我",
        "done": true,
        "note": "",
-       "auto": true
+       "auto": false
       },
       {
        "id": "t2",
@@ -1985,37 +1970,109 @@
        "cat": "行程",
        "qty": 1,
        "assignee": "",
-       "done": false,
+       "done": true,
        "note": "",
-       "auto": true
+       "auto": false
       },
       {
        "id": "t3",
-       "text": "保存去程确认号：E123456",
-       "cat": "行程",
+       "text": "保存去程高铁确认号 E123456",
+       "cat": "交通",
        "qty": 1,
-       "assignee": "",
-       "done": false,
-       "note": "",
-       "auto": true
+       "assignee": "我",
+       "done": true,
+       "note": "G1 · 05车12A · 12-28 08:00 广州南",
+       "auto": false
       },
       {
        "id": "t4",
-       "text": "确认住宿订单",
+       "text": "确认返程航班 3U8735 · 确认号 NK7X2P",
+       "cat": "交通",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "01-01 21:25 成都天府 → 23:55 广州白云",
+       "auto": false
+      },
+      {
+       "id": "t5",
+       "text": "预订成都大熊猫繁育研究基地上午场门票",
+       "cat": "预订",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "官方小程序，刷身份证入园",
+       "auto": false
+      },
+      {
+       "id": "t6",
+       "text": "预约四川大学博物馆（免费，需实名预约）",
+       "cat": "预订",
+       "qty": 1,
+       "assignee": "我",
+       "done": false,
+       "note": "提前 1–3 天预约，D3 上午场",
+       "auto": false
+      },
+      {
+       "id": "t7",
+       "text": "青旅 4 晚订单确认",
        "cat": "住宿",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "确认号 CDH20261228，含双早",
+       "auto": false
+      },
+      {
+       "id": "t8",
+       "text": "出发前下载离线地图与电子书",
+       "cat": "行程",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "已买 Amazon 电子书 USD 8.99",
+       "auto": false
+      },
+      {
+       "id": "t9",
+       "text": "检查高铁 / 飞机行李额度",
+       "cat": "交通",
        "qty": 1,
        "assignee": "",
        "done": false,
-       "note": "",
-       "auto": true
+       "note": "充电宝随身带，不可托运",
+       "auto": false
+      },
+      {
+       "id": "t10",
+       "text": "行前 24 小时线上值机选座",
+       "cat": "交通",
+       "qty": 1,
+       "assignee": "我",
+       "done": false,
+       "note": "川航 App 办理",
+       "auto": false
       }
      ],
      "bags": [
       {
-       "id": "b1700000000001",
+       "id": "bag-cd-backpack",
        "name": "背包",
        "limit_g": 5000,
        "color": "#2e6e8e"
+      },
+      {
+       "id": "bag-cd-carryon",
+       "name": "登机箱",
+       "limit_g": 8000,
+       "color": "#c9762b"
+      },
+      {
+       "id": "bag-cd-daypack",
+       "name": "随身小包",
+       "limit_g": 2000,
+       "color": "#6b7f3a"
       }
      ]
     },
@@ -2024,20 +2081,6 @@
       {
        "id": "c1",
        "day": 1,
-       "category": "餐饮",
-       "title": "姜母鸭午饭",
-       "amount": 68.0,
-       "currency": "CNY",
-       "rate": 1.0,
-       "rate_source": "fixed",
-       "rate_at": "",
-       "note": "",
-       "booking_id": "",
-       "at": "2026-12-16 23:59"
-      },
-      {
-       "id": "c2",
-       "day": 1,
        "category": "交通",
        "title": "去程 高铁 G1 广州南→成都东",
        "amount": 520.0,
@@ -2045,23 +2088,303 @@
        "rate": 1.0,
        "rate_source": "fixed",
        "rate_at": "",
-       "note": "",
+       "note": "05车12A · 确认号 E123456",
        "booking_id": "bk1797433749012",
-       "at": "2026-12-16 23:59"
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c2",
+       "day": 1,
+       "category": "餐饮",
+       "title": "高铁午餐（车上盒饭）",
+       "amount": 45.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
       },
       {
        "id": "c3",
+       "day": 1,
+       "category": "餐饮",
+       "title": "建设巷小吃当晚餐",
+       "amount": 62.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "蛋烘糕 + 烤脑花",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c4",
+       "day": 1,
+       "category": "住宿",
+       "title": "成都乐浮青年旅舍 4 晚",
+       "amount": 1800.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "含双早 · 到店支付",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c5",
        "day": 2,
        "category": "餐饮",
-       "title": "咖啡",
-       "amount": 8.0,
-       "currency": "USD",
-       "rate": 6.7118,
-       "rate_source": "frankfurter",
-       "rate_at": "2026-12-16",
+       "title": "乐山鲜知味钵钵鸡 · 早餐",
+       "amount": 40.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
        "note": "",
        "booking_id": "",
-       "at": "2026-12-16 23:59"
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c6",
+       "day": 2,
+       "category": "餐饮",
+       "title": "烤匠麻辣烤鱼 · 午餐",
+       "amount": 98.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "环球中心店",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c7",
+       "day": 2,
+       "category": "餐饮",
+       "title": "悦百味 · 品质川菜 · 晚餐",
+       "amount": 146.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c8",
+       "day": 2,
+       "category": "交通",
+       "title": "地铁 + 公交",
+       "amount": 12.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "春熙路 → 交子公园 → 大魔方",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c9",
+       "day": 3,
+       "category": "餐饮",
+       "title": "香香巷小吃 · 糖油果子 + 冰粉",
+       "amount": 28.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c10",
+       "day": 3,
+       "category": "餐饮",
+       "title": "三色路夜市 · 午晚餐小吃",
+       "amount": 66.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c11",
+       "day": 3,
+       "category": "餐饮",
+       "title": "龙户人家串串香火锅 · 晚餐",
+       "amount": 88.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c12",
+       "day": 3,
+       "category": "交通",
+       "title": "市内公交",
+       "amount": 10.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c13",
+       "day": 4,
+       "category": "门票",
+       "title": "成都大熊猫繁育研究基地",
+       "amount": 55.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "成人票 · 官方小程序",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c14",
+       "day": 4,
+       "category": "餐饮",
+       "title": "马旺子 · 川小馆 · 早餐",
+       "amount": 48.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c15",
+       "day": 4,
+       "category": "餐饮",
+       "title": "陈麻婆豆腐 · 午餐",
+       "amount": 79.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c16",
+       "day": 4,
+       "category": "餐饮",
+       "title": "喜庭 · 晚餐",
+       "amount": 158.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c17",
+       "day": 4,
+       "category": "交通",
+       "title": "打车（熊猫基地往返）",
+       "amount": 68.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c18",
+       "day": 5,
+       "category": "餐饮",
+       "title": "饕林餐厅 · 早餐",
+       "amount": 45.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c19",
+       "day": 5,
+       "category": "餐饮",
+       "title": "魏斯理汉堡 · 晚餐",
+       "amount": 49.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c20",
+       "day": 5,
+       "category": "购物",
+       "title": "伴手礼（火锅底料 + 熊猫周边）",
+       "amount": 136.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "建设巷特产店",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c21",
+       "day": 5,
+       "category": "交通",
+       "title": "返程 川航 3U8735 成都天府→广州白云",
+       "amount": 680.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "32A · 确认号 NK7X2P",
+       "booking_id": "bk-demo-cd-out",
+       "at": "2026-12-19 21:30"
+      },
+      {
+       "id": "c22",
+       "day": null,
+       "category": "购物",
+       "title": "行前买了本成都旅行电子书（Amazon）",
+       "amount": 8.99,
+       "currency": "USD",
+       "rate": 6.7038,
+       "rate_source": "frankfurter",
+       "rate_at": "2026-12-18",
+       "note": "汇率按入账日冻结",
+       "booking_id": "",
+       "at": "2026-12-19 21:30"
       }
      ]
     },
@@ -2072,14 +2395,29 @@
       "seat": "05车12A",
       "from": "广州南",
       "to": "成都东",
-      "depart_date": "2026-12-07",
+      "depart_date": "2026-12-28",
       "depart": "08:00",
-      "arrive_date": "",
+      "arrive_date": "2026-12-28",
       "arrive": "14:30",
       "price": 520,
       "confirm": "E123456",
       "url": "",
-      "note": ""
+      "note": "提前 30 分钟到广州南站"
+     },
+     "out": {
+      "mode": "飞机",
+      "code": "3U8735",
+      "seat": "32A",
+      "from": "成都天府",
+      "to": "广州白云",
+      "depart_date": "2027-01-01",
+      "depart": "21:25",
+      "arrive_date": "2027-01-01",
+      "arrive": "23:55",
+      "price": 680,
+      "confirm": "NK7X2P",
+      "url": "",
+      "note": "提前 2 小时到天府机场值机"
      }
     },
     "diff": {
@@ -2090,16 +2428,16 @@
      },
      "after": {
       "spots": 10,
-      "transit_min": 858,
-      "total_cost": 3075
+      "transit_min": 674,
+      "total_cost": 2899
      },
      "delta": {
       "spots": 0,
-      "transit_min": 0,
-      "total_cost": 0
+      "transit_min": -184,
+      "total_cost": -176
      },
      "skipped": [],
-     "message": "顺序已更新：10 个点位、通勤 858 分钟、合计 3075 元，数字没有变化"
+     "message": "通勤少 184 分钟，总花费少 176 元"
     }
    }
   },
@@ -2108,24 +2446,25 @@
    "plan": {
     "destination": "泉州",
     "matched": true,
-    "tagline": "按兴趣与口碑排序",
-    "start_date": "2026-12-06",
+    "tagline": "世遗古城 · 簪花围 · 两天一夜周末短途",
+    "start_date": "2026-12-26",
     "days_count": 2,
     "interests": [
      "古建筑",
-     "历史",
-     "美食"
+     "古城",
+     "簪花",
+     "小吃"
     ],
     "days": [
      {
       "index": 1,
-      "date": "2026-12-06",
-      "weekday": "周日",
+      "date": "2026-12-26",
+      "weekday": "周六",
       "weather": "小毛毛雨",
       "tmax": 29.5,
       "tmin": 22.9,
       "rain_prob": 78,
-      "theme": "雨天室内为主",
+      "theme": "古城初遇 · 西街与老厝",
       "note": "1 个点位，10:12–11:52，市内通勤 22 分钟；当天有雨，户外点位备好雨具",
       "attractions": [
        {
@@ -2152,30 +2491,12 @@
         "transit_min": 22,
         "transit_mode": "自驾",
         "wait_min": 0,
-        "seq": 1,
+        "seq": 0,
         "transit_source": "route",
         "transit_estimated": false
        }
       ],
       "meals": [
-       {
-        "type": "breakfast",
-        "time": "08:00",
-        "slot": "早餐",
-        "name": "麦当劳浔埔路(游客服务中心)餐厅",
-        "cost": 23,
-        "address": "东海街道浔埔路328号",
-        "lng": 118.651475,
-        "lat": 24.853957,
-        "poi_id": "B0LKCL1X9K",
-        "seq": 0,
-        "photos": [
-         "https://store.is.autonavi.com/showpic/7e34922dcc30a74b0000003123434259?type=pic",
-         "https://aos-comment.amap.com/B0LKCL1X9K/comment/content_media_external_file_1000061569_ss__1767335425480_30250738.jpg",
-         "https://store.is.autonavi.com/showpic/2877b866223b51410000003123416529?type=pic"
-        ],
-        "rating": 4.4
-       },
        {
         "type": "lunch",
         "time": "12:09",
@@ -2185,7 +2506,7 @@
         "address": "东海街道东海大街398号泉州师院学院第三餐厅4层D9商铺",
         "lng": 118.669663,
         "lat": 24.871455,
-        "seq": 2,
+        "seq": 1,
         "photos": [
          "https://aos-comment.amap.com/B0I3SSYQT7/comment/369eb447be5f414acd70320edec571e9_2048_2048_80.jpg",
          "https://aos-comment.amap.com/B0I3SSYQT7/comment/828A2EB0_871C_4E73_8A81_4E4DF0DABEA1_L0_001_660_79_1771933377680_99110882.jpg",
@@ -2204,7 +2525,7 @@
         "lng": 118.652493,
         "lat": 24.854585,
         "poi_id": "B0JR463Z35",
-        "seq": 3,
+        "seq": 2,
         "photos": [
          "https://aos-comment.amap.com/B0JR463Z35/comment/a1f4dcc06e6bbb51e65eec7285fc9798_2048_2048_80.jpg",
          "https://aos-comment.amap.com/B0JR463Z35/comment/de075ae88d323ba42bb557da089f3c48_2048_2048_80.jpg",
@@ -2216,17 +2537,6 @@
       "transportation": "",
       "transport_cost": 80,
       "items": [
-       {
-        "time": "08:00",
-        "slot": "早餐",
-        "name": "麦当劳浔埔路(游客服务中心)餐厅",
-        "cat": "美食",
-        "cost": 23,
-        "hours": 1,
-        "tip": "避开景区门口，往居民区走 300 米",
-        "lng": 118.651475,
-        "lat": 24.853957
-       },
        {
         "time": "10:12",
         "slot": "上午",
@@ -2259,6 +2569,17 @@
         "tip": "避开景区门口，往居民区走 300 米",
         "lng": 118.652493,
         "lat": 24.854585
+       },
+       {
+        "time": "",
+        "slot": "备注",
+        "name": "08:12 广州南乘 G1609，09:20 到泉州站；早餐在高铁上解决，先去酒店寄存行李",
+        "cat": "备注",
+        "cost": 0,
+        "hours": 0,
+        "tip": "",
+        "lng": null,
+        "lat": null
        }
       ],
       "hotel": {
@@ -2269,15 +2590,104 @@
        "coord": "gcj02",
        "rating": 4.8,
        "level": "舒适",
-       "price_per_night": 450,
-       "price_estimated": true,
-       "distance_km": 7.47
+       "price_per_night": 260,
+       "price_estimated": false,
+       "distance_km": 7.47,
+       "check_in": "2026-12-26",
+       "check_out": "2026-12-27",
+       "room": "大床房 1208",
+       "confirm": "AB12345",
+       "url": "",
+       "note": "已确认 · 含双早，可寄存行李"
       },
-      "accommodation": "东方旅馆（舒适档，约 450 元/晚，估算）",
+      "accommodation": "东方旅馆 · 大床房 1208 · ¥260/晚（已确认）",
       "description": "西头黄氏祖厝",
       "start_at": "09:50",
-      "notes": [],
+      "notes": [
+       {
+        "text": "08:12 广州南乘 G1609，09:20 到泉州站；早餐在高铁上解决，先去酒店寄存行李",
+        "seq": 3
+       }
+      ],
       "mode": "自驾",
+      "legs": [
+       {
+        "key": "hotel:in",
+        "from": "东方旅馆",
+        "to": "西头黄氏祖厝",
+        "from_kind": "hotel",
+        "to_kind": "a",
+        "from_lng": 118.589582,
+        "from_lat": 24.817785,
+        "to_lng": 118.652026,
+        "to_lat": 24.854526,
+        "to_seq": null,
+        "hotel": "in",
+        "mode": "自驾",
+        "manual": false,
+        "km": 15.45,
+        "min": 22,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "seq:1",
+        "from": "西头黄氏祖厝",
+        "to": "麦当劳(泉州师范学院餐厅)",
+        "from_kind": "a",
+        "to_kind": "m",
+        "from_lng": 118.652026,
+        "from_lat": 24.854526,
+        "to_lng": 118.669663,
+        "to_lat": 24.871455,
+        "to_seq": 1,
+        "hotel": "",
+        "mode": "自驾",
+        "manual": false,
+        "km": 3.76,
+        "min": 11,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "seq:2",
+        "from": "麦当劳(泉州师范学院餐厅)",
+        "to": "余念新港之绽放花园",
+        "from_kind": "m",
+        "to_kind": "m",
+        "from_lng": 118.669663,
+        "from_lat": 24.871455,
+        "to_lng": 118.652493,
+        "to_lat": 24.854585,
+        "to_seq": 2,
+        "hotel": "",
+        "mode": "自驾",
+        "manual": false,
+        "km": 3.08,
+        "min": 10,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "hotel:out",
+        "from": "余念新港之绽放花园",
+        "to": "东方旅馆",
+        "from_kind": "m",
+        "to_kind": "hotel",
+        "from_lng": 118.652493,
+        "from_lat": 24.854585,
+        "to_lng": 118.589582,
+        "to_lat": 24.817785,
+        "to_seq": null,
+        "hotel": "out",
+        "mode": "自驾",
+        "manual": false,
+        "km": 16.21,
+        "min": 21,
+        "source": "route",
+        "estimated": false
+       }
+      ],
       "hotel_leg": {
        "name": "东方旅馆",
        "mode": "自驾",
@@ -2287,21 +2697,21 @@
         "min": 22
        },
        "from_last": {
-        "km": 16.16,
+        "km": 16.21,
         "min": 21
        }
       }
      },
      {
       "index": 2,
-      "date": "2026-12-07",
-      "weekday": "周一",
+      "date": "2026-12-27",
+      "weekday": "周日",
       "weather": "阴",
       "tmax": 30.1,
       "tmin": 24,
       "rain_prob": 20,
-      "theme": "兴趣优先",
-      "note": "4 个点位，09:21–14:57，市内通勤 47 分钟",
+      "theme": "蟳埔簪花 · 老城庙宇 · 返程",
+      "note": "3 个点位，09:21–12:55，市内通勤 45 分钟",
       "attractions": [
        {
         "time": "09:21",
@@ -2329,45 +2739,15 @@
         "transit_min": 21,
         "transit_mode": "自驾",
         "wait_min": 0,
-        "seq": 0,
+        "seq": 1,
         "transit_source": "route",
         "transit_estimated": false
        },
        {
         "time": "11:18",
         "arrival": "11:18",
-        "departure": "13:18",
+        "departure": "12:03",
         "slot": "上午",
-        "name": "李贽故居",
-        "category": "风景名胜;风景名胜;纪念馆",
-        "address": "中山中路333号泉州古城内(南侧)",
-        "lng": 118.588038,
-        "lat": 24.893788,
-        "coord": "gcj02",
-        "rating": 4.3,
-        "photos": [
-         "https://store.is.autonavi.com/showpic/6ecc4c2506408e9b9c700bca5b87a82e",
-         "https://aos-comment.amap.com/B025300383/comment/89A7F576_ABE2_4A91_ABF2_8C0504097962_L0_001_1500_200_1758420761496_58375318.jpg",
-         "https://store.is.autonavi.com/showpic/6c162d9ca22ba6702a92d700902987eb"
-        ],
-        "open_time": "",
-        "open_known": false,
-        "visit_duration": 120,
-        "ticket_price": 0,
-        "indoor": false,
-        "transit_km": 10.5,
-        "transit_min": 17,
-        "transit_mode": "自驾",
-        "wait_min": 0,
-        "seq": 1,
-        "transit_source": "route",
-        "transit_estimated": false
-       },
-       {
-        "time": "13:20",
-        "arrival": "13:20",
-        "departure": "14:05",
-        "slot": "下午",
         "name": "天后宫",
         "category": "风景名胜;风景名胜;寺庙道观",
         "address": "临江街道天后路1号",
@@ -2385,18 +2765,18 @@
         "visit_duration": 45,
         "ticket_price": 0,
         "indoor": false,
-        "transit_km": 0.18,
-        "transit_min": 2,
-        "transit_mode": "步行",
+        "transit_km": 10.69,
+        "transit_min": 17,
+        "transit_mode": "自驾",
         "wait_min": 0,
-        "seq": 3,
-        "transit_source": "estimate",
-        "transit_estimated": true
+        "seq": 2,
+        "transit_source": "route",
+        "transit_estimated": false
        },
        {
-        "time": "14:12",
-        "arrival": "14:12",
-        "departure": "14:57",
+        "time": "12:10",
+        "arrival": "12:10",
+        "departure": "12:55",
         "slot": "下午",
         "name": "通淮关岳庙",
         "poi_id": "B02530QZPL",
@@ -2417,7 +2797,7 @@
         "ticket_price": 0,
         "indoor": false,
         "wait_min": 0,
-        "seq": 4,
+        "seq": 3,
         "transit_km": 0.94,
         "transit_min": 7,
         "transit_mode": "自驾",
@@ -2435,7 +2815,7 @@
         "address": "海星街12号",
         "lng": 118.682683,
         "lat": 24.876577,
-        "seq": 2,
+        "seq": 0,
         "photos": [
          "https://store.is.autonavi.com/showpic/5e0388a45bb64d360000003147956274?type=pic",
          "https://store.is.autonavi.com/showpic/13f0bebf23d4a886c4592115192dbbc1",
@@ -2446,14 +2826,14 @@
        },
        {
         "type": "lunch",
-        "time": "11:30",
+        "time": "13:10",
         "slot": "午餐",
         "name": "不二斋(海星小区店)",
         "cost": 22,
         "address": "海星街50号",
         "lng": 118.68205,
         "lat": 24.876275,
-        "seq": 5,
+        "seq": 4,
         "photos": [
          "https://aos-comment.amap.com/B0KDG4JY4L/comment/F160AA46_04AB_4905_9B39_DB68890ADA2B_L0_001_1042_84_1758347720141_28062735.jpg",
          "https://aos-comment.amap.com/B0KDG4JY4L/comment/7734A5E8_C3F2_464D_98B0_48E437CA4CC2_L0_001_1439_162_1769097748883_95642094.jpg",
@@ -2464,14 +2844,14 @@
        },
        {
         "type": "dinner",
-        "time": "17:30",
+        "time": "15:40",
         "slot": "晚餐",
         "name": "源记巷内牛肉馆(总店)",
         "cost": 33,
         "address": "执节巷28号",
         "lng": 118.597817,
         "lat": 24.918249,
-        "seq": 6,
+        "seq": 5,
         "photos": [
          "https://aos-comment.amap.com/B0FFGGZ9FL/comment/3D8AE74A_C868_48D8_A9FD_DEAD16DCA72E_L0_001_2000_150_1764315802843_73108113.jpg",
          "https://store.is.autonavi.com/showpic/e824068c68b679150000007430426756?type=pic",
@@ -2485,28 +2865,6 @@
       "transport_cost": 80,
       "items": [
        {
-        "time": "09:21",
-        "slot": "上午",
-        "name": "蟳埔民俗文化村",
-        "cat": "景点",
-        "cost": 0,
-        "hours": 1.7,
-        "tip": "丰海路东30米",
-        "lng": 118.651229,
-        "lat": 24.855056
-       },
-       {
-        "time": "11:18",
-        "slot": "上午",
-        "name": "李贽故居",
-        "cat": "景点",
-        "cost": 0,
-        "hours": 2.0,
-        "tip": "中山中路333号泉州古城内(南侧)",
-        "lng": 118.588038,
-        "lat": 24.893788
-       },
-       {
         "time": "08:00",
         "slot": "早餐",
         "name": "麻舅姜母鸭·闽南小馆(东海店)",
@@ -2518,29 +2876,18 @@
         "lat": 24.876577
        },
        {
-        "time": "13:20",
-        "slot": "下午",
-        "name": "天后宫",
+        "time": "09:21",
+        "slot": "上午",
+        "name": "蟳埔民俗文化村",
         "cat": "景点",
         "cost": 0,
-        "hours": 0.8,
-        "tip": "临江街道天后路1号",
-        "lng": 118.588755,
-        "lat": 24.895235
+        "hours": 1.7,
+        "tip": "丰海路东30米",
+        "lng": 118.651229,
+        "lat": 24.855056
        },
        {
-        "time": "14:12",
-        "slot": "下午",
-        "name": "通淮关岳庙",
-        "cat": "景点",
-        "cost": 0,
-        "hours": 0.8,
-        "tip": "涂门街186号",
-        "lng": 118.592796,
-        "lat": 24.901753
-       },
-       {
-        "time": "11:30",
+        "time": "13:10",
         "slot": "午餐",
         "name": "不二斋(海星小区店)",
         "cat": "美食",
@@ -2551,7 +2898,29 @@
         "lat": 24.876275
        },
        {
-        "time": "17:30",
+        "time": "11:18",
+        "slot": "上午",
+        "name": "天后宫",
+        "cat": "景点",
+        "cost": 0,
+        "hours": 0.8,
+        "tip": "临江街道天后路1号",
+        "lng": 118.588755,
+        "lat": 24.895235
+       },
+       {
+        "time": "12:10",
+        "slot": "下午",
+        "name": "通淮关岳庙",
+        "cat": "景点",
+        "cost": 0,
+        "hours": 0.8,
+        "tip": "涂门街186号",
+        "lng": 118.592796,
+        "lat": 24.901753
+       },
+       {
+        "time": "15:40",
         "slot": "晚餐",
         "name": "源记巷内牛肉馆(总店)",
         "cat": "美食",
@@ -2560,48 +2929,203 @@
         "tip": "避开景区门口，往居民区走 300 米",
         "lng": 118.597817,
         "lat": 24.918249
+       },
+       {
+        "time": "",
+        "slot": "备注",
+        "name": "17:30 泉州站乘 G1610 返程，16:40 前到站；晚餐提前在 15:40 吃",
+        "cat": "备注",
+        "cost": 0,
+        "hours": 0,
+        "tip": "",
+        "lng": null,
+        "lat": null
        }
       ],
       "accommodation": "返程，无需住宿",
-      "description": "蟳埔民俗文化村、李贽故居、天后宫、通淮关岳庙",
+      "description": "蟳埔民俗文化村、天后宫、通淮关岳庙",
       "leave_by": "16:30",
       "user_note": "",
-      "notes": [],
+      "notes": [
+       {
+        "text": "17:30 泉州站乘 G1610 返程，16:40 前到站；晚餐提前在 15:40 吃",
+        "seq": 6
+       }
+      ],
       "mode": "自驾",
+      "hotel": null,
+      "legs": [
+       {
+        "key": "hotel:in",
+        "from": "东方旅馆",
+        "to": "麻舅姜母鸭·闽南小馆(东海店)",
+        "from_kind": "hotel",
+        "to_kind": "m",
+        "from_lng": 118.589582,
+        "from_lat": 24.817785,
+        "to_lng": 118.682683,
+        "to_lat": 24.876577,
+        "to_seq": null,
+        "hotel": "in",
+        "mode": "自驾",
+        "manual": false,
+        "km": 20.53,
+        "min": 39,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "seq:1",
+        "from": "麻舅姜母鸭·闽南小馆(东海店)",
+        "to": "蟳埔民俗文化村",
+        "from_kind": "m",
+        "to_kind": "a",
+        "from_lng": 118.682683,
+        "from_lat": 24.876577,
+        "to_lng": 118.651229,
+        "to_lat": 24.855056,
+        "to_seq": 1,
+        "hotel": "",
+        "mode": "自驾",
+        "manual": false,
+        "km": 5.67,
+        "min": 13,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "seq:2",
+        "from": "蟳埔民俗文化村",
+        "to": "不二斋(海星小区店)",
+        "from_kind": "a",
+        "to_kind": "m",
+        "from_lng": 118.651229,
+        "from_lat": 24.855056,
+        "to_lng": 118.68205,
+        "to_lat": 24.876275,
+        "to_seq": 2,
+        "hotel": "",
+        "mode": "自驾",
+        "manual": false,
+        "km": 5.42,
+        "min": 13,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "seq:3",
+        "from": "不二斋(海星小区店)",
+        "to": "天后宫",
+        "from_kind": "m",
+        "to_kind": "a",
+        "from_lng": 118.68205,
+        "from_lat": 24.876275,
+        "to_lng": 118.588755,
+        "to_lat": 24.895235,
+        "to_seq": 3,
+        "hotel": "",
+        "mode": "自驾",
+        "manual": false,
+        "km": 12.03,
+        "min": 18,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "seq:4",
+        "from": "天后宫",
+        "to": "通淮关岳庙",
+        "from_kind": "a",
+        "to_kind": "a",
+        "from_lng": 118.588755,
+        "from_lat": 24.895235,
+        "to_lng": 118.592796,
+        "to_lat": 24.901753,
+        "to_seq": 4,
+        "hotel": "",
+        "mode": "自驾",
+        "manual": false,
+        "km": 0.94,
+        "min": 7,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "seq:5",
+        "from": "通淮关岳庙",
+        "to": "源记巷内牛肉馆(总店)",
+        "from_kind": "a",
+        "to_kind": "m",
+        "from_lng": 118.592796,
+        "from_lat": 24.901753,
+        "to_lng": 118.597817,
+        "to_lat": 24.918249,
+        "to_seq": 5,
+        "hotel": "",
+        "mode": "自驾",
+        "manual": false,
+        "km": 2.4,
+        "min": 9,
+        "source": "route",
+        "estimated": false
+       },
+       {
+        "key": "hotel:out",
+        "from": "源记巷内牛肉馆(总店)",
+        "to": "东方旅馆",
+        "from_kind": "m",
+        "to_kind": "hotel",
+        "from_lng": 118.597817,
+        "from_lat": 24.918249,
+        "to_lng": 118.589582,
+        "to_lat": 24.817785,
+        "to_seq": null,
+        "hotel": "out",
+        "mode": "自驾",
+        "manual": false,
+        "km": 13.38,
+        "min": 18,
+        "source": "route",
+        "estimated": false
+       }
+      ],
       "hotel_leg": {
        "name": "东方旅馆",
        "mode": "自驾",
        "manual": false,
        "to_first": {
-        "km": 15.92,
-        "min": 21
+        "km": 20.53,
+        "min": 39
        },
        "from_last": {
-        "km": 11.19,
-        "min": 15
+        "km": 13.38,
+        "min": 18
        }
       }
      }
     ],
     "summary": {
      "ticket_cost": 0,
-     "food_cost": 228,
+     "food_cost": 205,
      "hotel_cost": 260,
      "transport_cost": 160,
-     "total_cost": 648,
+     "total_cost": 625,
      "currency": "CNY",
-     "per_day": 324,
+     "per_day": 312,
      "notes": [
-      "门票按高德人均消费字段累计，多数景点该字段为空，实际以景区公示为准",
-      "酒店价格为按档次估算，非实时房价",
-      "市内交通按「公交」估算，不含城际大交通"
+      "门票按高德人均消费字段累计，实际以景区公示为准",
+      "住宿已订：东方旅馆 1 晚 ¥260（含双早）",
+      "市内交通按自驾估算；配置高德 Key 后交通页自动补全线路明细"
      ],
      "budget": 1200,
-     "budget_ok": true
+     "budget_ok": true,
+     "intercity_cost": 510,
+     "grand_total": 1135
     },
     "tips": [
-     "门票与预约：博物馆类多为免费但需提前 1-3 天实名预约",
-     "行程里有周一：国内博物馆、部分纪念馆周一闭馆，出发前在官方渠道确认一下"
+     "门票与预约：开元寺、天后宫等免费开放，蟳埔簪花体验建议提前电话确认档期",
+     "周末西街与蟳埔人流大，建议 9 点前到蟳埔民俗文化村，拍照更从容",
+     "12 月底泉州海风大、偶有小雨，带件防风外套和折叠伞"
     ],
     "poi_source": "amap",
     "hotel": {
@@ -2615,12 +3139,12 @@
      "price_per_night": 260,
      "price_estimated": false,
      "distance_km": 7.47,
-     "check_in": "2026-12-06",
-     "check_out": "",
+     "check_in": "2026-12-26",
+     "check_out": "2026-12-27",
      "room": "大床房 1208",
      "confirm": "AB12345",
      "url": "",
-     "note": ""
+     "note": "已确认 · 含双早，可寄存行李"
     },
     "weather_source": "open-meteo.com",
     "sources": [
@@ -2643,7 +3167,7 @@
       "fallback": false
      }
     ],
-    "transit_note": "通勤耗时为直线距离 × 路网系数估算，非实时路况",
+    "transit_note": "市内通勤为估算值；配置高德 Key 后交通页会自动补全线路明细",
     "travel": {
      "in": {
       "mode": "高铁",
@@ -2651,99 +3175,521 @@
       "seat": "08车12A",
       "from": "广州南",
       "to": "泉州",
-      "depart_date": "2026-12-06",
+      "depart_date": "2026-12-26",
       "depart": "08:12",
-      "arrive_date": "2026-12-06",
+      "arrive_date": "2026-12-26",
       "arrive": "09:20",
-      "price": 0,
-      "confirm": "",
+      "price": 255,
+      "confirm": "QZ20261226",
       "url": "",
-      "note": ""
+      "note": "提前 30 分钟到广州南站"
      },
      "out": {
       "mode": "高铁",
       "code": "G1610",
-      "seat": "",
+      "seat": "05车06C",
       "from": "泉州",
       "to": "广州南",
-      "depart_date": "",
+      "depart_date": "2026-12-27",
       "depart": "17:30",
-      "arrive_date": "",
+      "arrive_date": "2026-12-27",
       "arrive": "21:50",
-      "price": 0,
-      "confirm": "",
+      "price": 255,
+      "confirm": "QZ20261227",
       "url": "",
-      "note": ""
+      "note": "16:40 前到泉州站"
      }
     },
     "local_transport": "自驾",
     "diff": {
      "before": {
-      "spots": 5,
-      "transit_min": 69,
+      "spots": 4,
+      "transit_min": 52,
       "total_cost": 648
      },
      "after": {
-      "spots": 5,
-      "transit_min": 69,
-      "total_cost": 648
+      "spots": 4,
+      "transit_min": 67,
+      "total_cost": 625
      },
      "delta": {
       "spots": 0,
-      "transit_min": 0,
-      "total_cost": 0
+      "transit_min": 15,
+      "total_cost": -23
      },
      "skipped": [],
-     "message": "顺序已更新：5 个点位、通勤 69 分钟、合计 648 元，数字没有变化"
+     "message": "通勤多 15 分钟，总花费少 23 元"
     },
     "bookings": [
      {
-      "id": "in",
+      "id": "bk-demo-qz-in",
       "kind": "in",
       "type": "train",
-      "status": "todo",
+      "status": "confirmed",
       "day": 1,
       "mode": "高铁",
       "code": "G1609",
       "seat": "08车12A",
       "from": "广州南",
       "to": "泉州",
-      "depart_date": "2026-12-06",
+      "depart_date": "2026-12-26",
       "depart": "08:12",
-      "arrive_date": "2026-12-06",
+      "arrive_date": "2026-12-26",
       "arrive": "09:20",
-      "price": 0,
-      "confirm": "",
+      "price": 255,
+      "confirm": "QZ20261226",
       "url": "",
-      "note": "",
-      "travelers": [],
+      "note": "提前 30 分钟到广州南站",
+      "travelers": [
+       "我"
+      ],
       "files": [],
       "segments": []
      },
      {
-      "id": "out",
+      "id": "bk-demo-qz-out",
       "kind": "out",
       "type": "train",
-      "status": "todo",
+      "status": "confirmed",
       "day": 2,
       "mode": "高铁",
       "code": "G1610",
-      "seat": "",
+      "seat": "05车06C",
       "from": "泉州",
       "to": "广州南",
-      "depart_date": "",
+      "depart_date": "2026-12-27",
       "depart": "17:30",
-      "arrive_date": "",
+      "arrive_date": "2026-12-27",
       "arrive": "21:50",
-      "price": 0,
-      "confirm": "",
+      "price": 255,
+      "confirm": "QZ20261227",
       "url": "",
-      "note": "",
-      "travelers": [],
+      "note": "16:40 前到泉州站",
+      "travelers": [
+       "我"
+      ],
       "files": [],
       "segments": []
      }
-    ]
+    ],
+    "lists": {
+     "packing": [
+      {
+       "id": "p1",
+       "text": "身份证",
+       "cat": "证件",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-qz-sling",
+       "weight_g": 50
+      },
+      {
+       "id": "p2",
+       "text": "少量现金 / 银行卡",
+       "cat": "证件",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "老字号小吃多用现金",
+       "auto": false,
+       "bag_id": "bag-qz-sling",
+       "weight_g": 50
+      },
+      {
+       "id": "p3",
+       "text": "学生证",
+       "cat": "证件",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-qz-sling",
+       "weight_g": 30
+      },
+      {
+       "id": "p4",
+       "text": "手机充电器",
+       "cat": "电子",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 120
+      },
+      {
+       "id": "p5",
+       "text": "充电宝",
+       "cat": "电子",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "拍照耗电快",
+       "auto": true,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 250
+      },
+      {
+       "id": "p6",
+       "text": "数据线",
+       "cat": "电子",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 30
+      },
+      {
+       "id": "p7",
+       "text": "相机",
+       "cat": "电子",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "拍红砖古厝和簪花",
+       "auto": false,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 520
+      },
+      {
+       "id": "p8",
+       "text": "换洗衣物",
+       "cat": "衣物",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "两天一夜带一套即可",
+       "auto": false,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 600
+      },
+      {
+       "id": "p9",
+       "text": "防风外套",
+       "cat": "衣物",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "海边风大",
+       "auto": true,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 420
+      },
+      {
+       "id": "p10",
+       "text": "舒适步行鞋",
+       "cat": "衣物",
+       "qty": 1,
+       "assignee": "我",
+       "done": false,
+       "note": "西街和蟳埔都要走路",
+       "auto": false,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 700
+      },
+      {
+       "id": "p11",
+       "text": "洗漱包（牙刷牙膏 + 洗面奶）",
+       "cat": "洗护",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "旅馆提供一次性用品",
+       "auto": false,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 300
+      },
+      {
+       "id": "p12",
+       "text": "折叠伞",
+       "cat": "其他",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "周末有小毛毛雨",
+       "auto": true,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 280
+      },
+      {
+       "id": "p13",
+       "text": "肠胃药 / 创可贴",
+       "cat": "药品",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "小吃多，备着安心",
+       "auto": true,
+       "bag_id": "bag-qz-sling",
+       "weight_g": 80
+      },
+      {
+       "id": "p14",
+       "text": "纸巾 / 湿巾",
+       "cat": "洗护",
+       "qty": 2,
+       "assignee": "",
+       "done": true,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-qz-sling",
+       "weight_g": 60
+      },
+      {
+       "id": "p15",
+       "text": "保温杯",
+       "cat": "其他",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "",
+       "auto": false,
+       "bag_id": "bag-qz-backpack",
+       "weight_g": 300
+      }
+     ],
+     "todo": [
+      {
+       "id": "t1",
+       "text": "核对高铁 G1609 / G1610 车票信息",
+       "cat": "证件",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "去程 08车12A · 返程 05车06C",
+       "auto": false
+      },
+      {
+       "id": "t2",
+       "text": "保存去程确认号 QZ20261226",
+       "cat": "交通",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "G1609 12-26 08:12 广州南",
+       "auto": false
+      },
+      {
+       "id": "t3",
+       "text": "确认东方旅馆订单（12-26 入住）",
+       "cat": "住宿",
+       "qty": 1,
+       "assignee": "我",
+       "done": true,
+       "note": "确认号 AB12345 · 大床房 1208",
+       "auto": false
+      },
+      {
+       "id": "t4",
+       "text": "预约蟳埔民俗文化村簪花体验",
+       "cat": "预订",
+       "qty": 1,
+       "assignee": "我",
+       "done": false,
+       "note": "周末档期紧，提前电话确认",
+       "auto": false
+      },
+      {
+       "id": "t5",
+       "text": "下载泉州古城离线地图",
+       "cat": "行程",
+       "qty": 1,
+       "assignee": "",
+       "done": true,
+       "note": "",
+       "auto": false
+      },
+      {
+       "id": "t6",
+       "text": "出发前查看周末天气，带好雨具",
+       "cat": "行程",
+       "qty": 1,
+       "assignee": "",
+       "done": false,
+       "note": "预报有小毛毛雨",
+       "auto": false
+      }
+     ],
+     "bags": [
+      {
+       "id": "bag-qz-sling",
+       "name": "随身斜挎包",
+       "limit_g": 1500,
+       "color": "#6b7f3a"
+      },
+      {
+       "id": "bag-qz-backpack",
+       "name": "周末双肩包",
+       "limit_g": 5000,
+       "color": "#2e6e8e"
+      }
+     ]
+    },
+    "costs": {
+     "items": [
+      {
+       "id": "c1",
+       "day": 1,
+       "category": "交通",
+       "title": "去程 高铁 G1609 广州南→泉州",
+       "amount": 255.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "08车12A · 确认号 QZ20261226",
+       "booking_id": "bk-demo-qz-in",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c2",
+       "day": 1,
+       "category": "住宿",
+       "title": "东方旅馆 · 大床房 1208（1 晚）",
+       "amount": 260.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "确认号 AB12345 · 含双早",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c3",
+       "day": 1,
+       "category": "餐饮",
+       "title": "午餐 · 麦当劳（师范学院店）",
+       "amount": 22.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c4",
+       "day": 1,
+       "category": "餐饮",
+       "title": "晚餐 · 余念新港之绽放花园",
+       "amount": 45.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c5",
+       "day": 1,
+       "category": "餐饮",
+       "title": "西街小吃（面线糊 + 土笋冻）",
+       "amount": 24.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c6",
+       "day": 2,
+       "category": "餐饮",
+       "title": "早餐 · 麻舅姜母鸭·闽南小馆",
+       "amount": 32.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c7",
+       "day": 2,
+       "category": "餐饮",
+       "title": "午餐 · 不二斋",
+       "amount": 22.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c8",
+       "day": 2,
+       "category": "门票",
+       "title": "蟳埔簪花体验",
+       "amount": 40.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "含盘发 + 头饰",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c9",
+       "day": 2,
+       "category": "购物",
+       "title": "伴手礼 · 铁观音小罐茶",
+       "amount": 68.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c10",
+       "day": 2,
+       "category": "交通",
+       "title": "市内打车 / 公交",
+       "amount": 25.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "",
+       "booking_id": "",
+       "at": "2026-12-19 21:35"
+      },
+      {
+       "id": "c11",
+       "day": 2,
+       "category": "交通",
+       "title": "返程 高铁 G1610 泉州→广州南",
+       "amount": 255.0,
+       "currency": "CNY",
+       "rate": 1.0,
+       "rate_source": "fixed",
+       "rate_at": "",
+       "note": "05车06C · 确认号 QZ20261227",
+       "booking_id": "bk-demo-qz-out",
+       "at": "2026-12-19 21:35"
+      }
+     ]
+    }
    }
   }
  ],
@@ -2757,14 +3703,21 @@
      "cat": "证件",
      "qty": 1,
      "note": "",
-     "weight_g": 0
+     "weight_g": 50
     },
     {
      "text": "少量现金 / 银行卡",
      "cat": "证件",
      "qty": 1,
+     "note": "老字号小吃多用现金",
+     "weight_g": 50
+    },
+    {
+     "text": "学生证",
+     "cat": "证件",
+     "qty": 1,
      "note": "",
-     "weight_g": 0
+     "weight_g": 30
     },
     {
      "text": "手机充电器",
@@ -2777,7 +3730,7 @@
      "text": "充电宝",
      "cat": "电子",
      "qty": 1,
-     "note": "",
+     "note": "拍照耗电快",
      "weight_g": 250
     },
     {
@@ -2785,91 +3738,298 @@
      "cat": "电子",
      "qty": 1,
      "note": "",
-     "weight_g": 0
+     "weight_g": 30
+    },
+    {
+     "text": "相机",
+     "cat": "电子",
+     "qty": 1,
+     "note": "拍红砖古厝和簪花",
+     "weight_g": 520
+    },
+    {
+     "text": "换洗衣物",
+     "cat": "衣物",
+     "qty": 1,
+     "note": "两天一夜带一套即可",
+     "weight_g": 600
+    },
+    {
+     "text": "防风外套",
+     "cat": "衣物",
+     "qty": 1,
+     "note": "海边风大",
+     "weight_g": 420
+    },
+    {
+     "text": "舒适步行鞋",
+     "cat": "衣物",
+     "qty": 1,
+     "note": "西街和蟳埔都要走路",
+     "weight_g": 700
+    },
+    {
+     "text": "洗漱包（牙刷牙膏 + 洗面奶）",
+     "cat": "洗护",
+     "qty": 1,
+     "note": "旅馆提供一次性用品",
+     "weight_g": 300
+    },
+    {
+     "text": "折叠伞",
+     "cat": "其他",
+     "qty": 1,
+     "note": "周末有小毛毛雨",
+     "weight_g": 280
+    },
+    {
+     "text": "肠胃药 / 创可贴",
+     "cat": "药品",
+     "qty": 1,
+     "note": "小吃多，备着安心",
+     "weight_g": 80
+    },
+    {
+     "text": "纸巾 / 湿巾",
+     "cat": "洗护",
+     "qty": 2,
+     "note": "",
+     "weight_g": 60
+    },
+    {
+     "text": "保温杯",
+     "cat": "其他",
+     "qty": 1,
+     "note": "",
+     "weight_g": 300
+    }
+   ]
+  },
+  {
+   "name": "冬季 5 日行李",
+   "kind": "packing",
+   "items": [
+    {
+     "text": "身份证",
+     "cat": "证件",
+     "qty": 1,
+     "note": "",
+     "weight_g": 50
+    },
+    {
+     "text": "少量现金 / 银行卡",
+     "cat": "证件",
+     "qty": 1,
+     "note": "部分老店只收现金",
+     "weight_g": 50
+    },
+    {
+     "text": "学生证",
+     "cat": "证件",
+     "qty": 1,
+     "note": "景区 / 高铁优惠可能用到",
+     "weight_g": 30
+    },
+    {
+     "text": "手机充电器",
+     "cat": "电子",
+     "qty": 1,
+     "note": "",
+     "weight_g": 120
+    },
+    {
+     "text": "充电宝",
+     "cat": "电子",
+     "qty": 1,
+     "note": "20000mAh 以内，随身携带不可托运",
+     "weight_g": 250
+    },
+    {
+     "text": "数据线",
+     "cat": "电子",
+     "qty": 1,
+     "note": "",
+     "weight_g": 30
+    },
+    {
+     "text": "相机 + 备用电池",
+     "cat": "电子",
+     "qty": 1,
+     "note": "拍熊猫和都江堰",
+     "weight_g": 620
+    },
+    {
+     "text": "耳机",
+     "cat": "电子",
+     "qty": 1,
+     "note": "",
+     "weight_g": 60
+    },
+    {
+     "text": "薄羽绒服",
+     "cat": "衣物",
+     "qty": 1,
+     "note": "1 月成都湿冷，随身穿一件",
+     "weight_g": 680
+    },
+    {
+     "text": "卫衣",
+     "cat": "衣物",
+     "qty": 2,
+     "note": "",
+     "weight_g": 450
+    },
+    {
+     "text": "换洗内衣袜子",
+     "cat": "衣物",
+     "qty": 3,
+     "note": "",
+     "weight_g": 90
+    },
+    {
+     "text": "舒适运动鞋",
+     "cat": "衣物",
+     "qty": 1,
+     "note": "熊猫基地和都江堰要走很多路",
+     "weight_g": 750
+    },
+    {
+     "text": "围巾手套",
+     "cat": "衣物",
+     "qty": 1,
+     "note": "都江堰早晚温差大",
+     "weight_g": 180
     },
     {
      "text": "牙刷牙膏",
      "cat": "洗护",
      "qty": 1,
      "note": "",
-     "weight_g": 0
+     "weight_g": 110
     },
     {
-     "text": "毛巾",
+     "text": "洗面奶 / 护肤品分装",
      "cat": "洗护",
      "qty": 1,
      "note": "",
-     "weight_g": 0
+     "weight_g": 220
     },
     {
      "text": "防晒霜",
      "cat": "洗护",
      "qty": 1,
      "note": "",
-     "weight_g": 0
+     "weight_g": 80
     },
     {
-     "text": "常用药",
+     "text": "湿巾 / 纸巾",
+     "cat": "洗护",
+     "qty": 2,
+     "note": "",
+     "weight_g": 60
+    },
+    {
+     "text": "折叠伞",
+     "cat": "其他",
+     "qty": 1,
+     "note": "1 月成都多小雨",
+     "weight_g": 280
+    },
+    {
+     "text": "感冒灵 / 肠胃药",
      "cat": "药品",
      "qty": 1,
      "note": "",
-     "weight_g": 0
+     "weight_g": 90
     },
     {
      "text": "创可贴",
      "cat": "药品",
-     "qty": 1,
+     "qty": 5,
      "note": "",
-     "weight_g": 0
+     "weight_g": 10
     },
     {
-     "text": "纸巾",
+     "text": "折叠购物袋",
+     "cat": "其他",
+     "qty": 1,
+     "note": "装火锅底料和伴手礼",
+     "weight_g": 50
+    },
+    {
+     "text": "保温杯",
      "cat": "其他",
      "qty": 1,
      "note": "",
-     "weight_g": 0
+     "weight_g": 320
     },
     {
-     "text": "水杯",
+     "text": "颈枕",
      "cat": "其他",
      "qty": 1,
-     "note": "",
-     "weight_g": 0
+     "note": "高铁 6 小时用得上",
+     "weight_g": 220
     },
     {
-     "text": "换洗衣物（4 套）",
-     "cat": "衣物",
+     "text": "便携洗衣液",
+     "cat": "洗护",
+     "qty": 2,
+     "note": "青旅连住 4 晚",
+     "weight_g": 60
+    }
+   ]
+  },
+  {
+   "name": "高铁出行待办",
+   "kind": "todo",
+   "items": [
+    {
+     "text": "核对身份证与车票/机票信息",
+     "cat": "证件",
      "qty": 1,
-     "note": "",
-     "weight_g": 0
+     "note": ""
     },
     {
-     "text": "雨伞或雨衣",
-     "cat": "其他",
+     "text": "把行程发给同行人",
+     "cat": "行程",
      "qty": 1,
-     "note": "行程有雨天",
-     "weight_g": 0
+     "note": ""
     },
     {
-     "text": "防水鞋套",
-     "cat": "其他",
+     "text": "保存去程高铁确认号 E123456",
+     "cat": "交通",
      "qty": 1,
-     "note": "行程有雨天",
-     "weight_g": 0
+     "note": "G1 · 05车12A · 12-28 08:00 广州南"
     },
     {
-     "text": "保暖外套",
-     "cat": "衣物",
+     "text": "确认返程航班 3U8735 · 确认号 NK7X2P",
+     "cat": "交通",
      "qty": 1,
-     "note": "最低 4.5℃",
-     "weight_g": 0
+     "note": "01-01 21:25 成都天府 → 23:55 广州白云"
     },
     {
-     "text": "笔记本电脑",
-     "cat": "电子",
+     "text": "预订成都大熊猫繁育研究基地上午场门票",
+     "cat": "预订",
      "qty": 1,
-     "note": "",
-     "weight_g": 1500
+     "note": "官方小程序，刷身份证入园"
+    },
+    {
+     "text": "预约四川大学博物馆（免费，需实名预约）",
+     "cat": "预订",
+     "qty": 1,
+     "note": "提前 1–3 天预约，D3 上午场"
+    },
+    {
+     "text": "青旅 4 晚订单确认",
+     "cat": "住宿",
+     "qty": 1,
+     "note": "确认号 CDH20261228，含双早"
+    },
+    {
+     "text": "出发前下载离线地图与电子书",
+     "cat": "行程",
+     "qty": 1,
+     "note": "已买 Amazon 电子书 USD 8.99"
     }
    ]
   }
