@@ -57,14 +57,21 @@ def summarize(user_text, reply):
 def name_async(session_id, user_id, user_text, reply):
     """后台起标题，成功后写库。调用方不等待。"""
     def run():
-        title = summarize(user_text, reply)
-        if not title:
-            return
+        snap = snapshots.pop() if snapshots else None
+        config.set_request_env(snap)
         try:
+            title = summarize(user_text, reply)
+            if not title:
+                return
             import db
             db.rename_session(session_id, user_id, title)
         except Exception:  # noqa: BLE001
             pass
+        finally:
+            config.clear_request_env()
+
+    # 调线程前抓当前用户的 Key 快照，别让后台线程读到别人的 / 读不到自己的
+    snapshots = [snap] if (snap := config.request_env_snapshot()) else []
 
     t = threading.Thread(target=run, name="titler-%s" % session_id, daemon=True)
     t.start()

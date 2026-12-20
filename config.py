@@ -5,6 +5,7 @@
 """
 import os
 import sys
+import threading
 
 # 打包成 exe 后：代码与静态资源在只读的解包目录（RES_DIR），
 # 数据库 / .env / 上传 / 缓存必须落在可写目录（ROOT_DIR，即 exe 所在目录）。
@@ -55,14 +56,15 @@ def _load_dotenv(path):
 _load_dotenv(os.path.join(ROOT_DIR, ".env"))
 
 PORT = int(os.environ.get("PORT", "8000"))
-BIND = os.environ.get("BIND", "127.0.0.1")
+# 托管平台会注入 PORT 并要求监听 0.0.0.0；本机直接运行仍只绑回环地址。
+BIND = os.environ.get("BIND") or ("0.0.0.0" if os.environ.get("PORT") else "127.0.0.1")
 DB_PATH = os.environ.get("DB_PATH", os.path.join(DATA_DIR, "zhixing.db"))
 
 APP_NAME = "智行 · 出行规划智能体"
 APP_VERSION = "3.0.0"
 
-# 飞猪（FlyAI）实时房价：CLI 自己也会读 ~/.flyai/config.json，这里只是允许用环境变量覆盖
-FLYAI_API_KEY = os.environ.get("FLYAI_API_KEY", "")
+# 飞猪（FlyAI）实时房价、高德 Key、模型 Key / 模型名由 refresh() 放进 _DEFAULTS：
+# 每个登录用户可以在设置页填自己的 Key，只覆盖自己那一路请求（见 __getattr__）。
 
 # 公开部署时用：关掉注册、改掉体验账号密码。默认保持本地演示的行为不变。
 DISABLE_SIGNUP = os.environ.get("DISABLE_SIGNUP", "0") == "1"
@@ -72,14 +74,11 @@ DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "demo1234")
 # provider: auto / demo / openai_compat
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "auto")
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.deepseek.com/v1")
-LLM_API_KEY = os.environ.get("LLM_API_KEY", "")
-LLM_MODEL = os.environ.get("LLM_MODEL", "deepseek-chat")
 LLM_TIMEOUT = float(os.environ.get("LLM_TIMEOUT", "25"))
 
 # ---- 高德 Web 服务 API（可选）----------------------------------------
 # 申请时必须选「Web服务」平台，不是「Web端(JS API)」，两者 Key 不通用。
 # 不填也能跑：poi / hotel 工具会回退本地示例数据并标注 source=local。
-AMAP_KEY = os.environ.get("AMAP_KEY", "")
 AMAP_PLACE_URL = "https://restapi.amap.com/v3/place/text"
 AMAP_DETAIL_URL = "https://restapi.amap.com/v3/place/detail"
 AMAP_GEO_URL = "https://restapi.amap.com/v3/geocode/geo"
@@ -90,7 +89,6 @@ AMAP_TRANSIT_URL = "https://restapi.amap.com/v3/direction/transit/integrated"
 # ---- Pi agent harness（本项目的主引擎）--------------------------------
 # 需要 Node 22+ 与 npm i -g @earendil-works/pi-coding-agent
 PI_BIN = os.environ.get("PI_BIN", "pi")
-PI_MODEL = os.environ.get("PI_MODEL", "")
 PI_PROVIDER = os.environ.get("PI_PROVIDER", "")
 # 系统提示词文件；留空用项目根的 SYSTEM.md。参赛模式会指向 benchmark/SYSTEM.md
 PI_SYSTEM_PROMPT = os.environ.get("PI_SYSTEM_PROMPT", "")
@@ -161,11 +159,47 @@ def update_env(updates):
 
 
 def refresh():
-    """把环境变量重新读进模块级常量。改完 .env 后调用。"""
-    global AMAP_KEY, LLM_API_KEY, LLM_MODEL, LLM_BASE_URL, PI_MODEL, PI_PROVIDER
-    AMAP_KEY = os.environ.get("AMAP_KEY", "")
-    LLM_API_KEY = os.environ.get("LLM_API_KEY", "") or os.environ.get("DASHSCOPE_API_KEY", "")
-    LLM_MODEL = os.environ.get("LLM_MODEL", "deepseek-chat")
+    """把环境变量重新读进默认配置。改完 .env 后调用。"""
+    global LLM_BASE_URL
     LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.deepseek.com/v1")
-    PI_MODEL = os.environ.get("PI_MODEL", "")
-    PI_PROVIDER = os.environ.get("PI_PROVIDER", "")
+    _DEFAULTS.update({
+        "AMAP_KEY": os.environ.get("AMAP_KEY", ""),
+        "LLM_API_KEY": os.environ.get("LLM_API_KEY", "") or os.environ.get("DASHSCOPE_API_KEY", ""),
+        "LLM_MODEL": os.environ.get("LLM_MODEL", "deepseek-chat"),
+        "PI_MODEL": os.environ.get("PI_MODEL", ""),
+        "FLYAI_API_KEY": os.environ.get("FLYAI_API_KEY", ""),
+    })
+
+
+# ---------------- 用户级 Key 覆盖（只作用于当前请求线程） ----------------
+_OVERRIDABLE = ("AMAP_KEY", "LLM_API_KEY", "LLM_MODEL", "PI_MODEL", "FLYAI_API_KEY")
+_DEFAULTS = {}
+_OVR = threading.local()
+
+
+def __getattr__(name):
+    """AMAP_KEY / LLM_API_KEY 等：线程里有登录用户自己的设置就用它，否则回退默认。"""
+    if name in _OVERRIDABLE:
+        vals = getattr(_OVR, "values", None)
+        if vals and name in vals:
+            return vals[name]
+        return _DEFAULTS[name]
+    raise AttributeError("module %r has no attribute %r" % (__name__, name))
+
+
+def set_request_env(values):
+    data = {k: str(v) for k, v in (values or {}).items() if k in _OVERRIDABLE and v}
+    _OVR.values = data or None
+
+
+def clear_request_env():
+    _OVR.values = None
+
+
+def request_env_snapshot():
+    """当前线程里生效的用户级覆盖快照，供后台线程（标题 / 记忆抽取）继承。"""
+    vals = getattr(_OVR, "values", None)
+    return dict(vals) if vals else None
+
+
+refresh()

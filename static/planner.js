@@ -3530,6 +3530,7 @@
   /* ---------------- 设置 ---------------- */
   function openSettings() {
     var mask = sheet("设置", '<div class="set-form">' +
+      '<div style="font-size:12px;color:var(--muted);line-height:1.65">Key 只保存在你的账号下，仅本账号的对话与工具使用；模型默认走阿里云百炼（DashScope）兼容接口。</div>' +
       '<label>模型 API Key<input id="set-model" type="password" placeholder="留空表示不修改" autocomplete="off"></label>' +
       '<label>高德 Web 服务 Key<input id="set-amap" type="password" placeholder="留空表示不修改" autocomplete="off"></label>' +
       '<label>飞猪（FlyAI）API Key<input id="set-flyai" type="password" placeholder="留空表示不修改" autocomplete="off"></label>' +

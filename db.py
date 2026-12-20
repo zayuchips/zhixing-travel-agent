@@ -108,6 +108,13 @@ def _connect():
             updated_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_list_templates_user ON list_templates(user_id, kind, id);
+        CREATE TABLE IF NOT EXISTS user_settings (
+            user_id    INTEGER NOT NULL,
+            name       TEXT NOT NULL,
+            value      TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, name)
+        );
         """
     )
     # 老库补字段：CREATE TABLE IF NOT EXISTS 不会给已存在的表加列
@@ -563,3 +570,25 @@ def delete_template(template_id, user_id):
                            (template_id, user_id))
         conn.commit()
     return cur.rowcount > 0
+
+
+# ---------------- 用户级设置（设置页填的 Key / 模型名，按账号隔离） ----------------
+def user_settings_get(user_id):
+    with _LOCK:
+        rows = _connect().execute(
+            "SELECT name, value FROM user_settings WHERE user_id = ?", (user_id,)).fetchall()
+    return {r["name"]: r["value"] for r in rows}
+
+
+def user_settings_set(user_id, updates):
+    stamp = now()
+    with _LOCK:
+        conn = _connect()
+        for name, value in (updates or {}).items():
+            conn.execute(
+                "INSERT INTO user_settings(user_id, name, value, updated_at) VALUES (?,?,?,?) "
+                "ON CONFLICT(user_id, name) DO UPDATE SET value = excluded.value, "
+                "updated_at = excluded.updated_at",
+                (user_id, name, value, stamp))
+        conn.commit()
+    return dict(updates or {})

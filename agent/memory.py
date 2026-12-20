@@ -48,7 +48,16 @@ def extract_async(user_id, text):
     """异步抽取，失败静默——记忆是加分项，不能因为它把对话搞坏。"""
     if not user_id or not should_extract(text):
         return
-    threading.Thread(target=_extract, args=(user_id, text), daemon=True).start()
+    snap = config.request_env_snapshot()
+
+    def run():
+        config.set_request_env(snap)
+        try:
+            _extract(user_id, text)
+        finally:
+            config.clear_request_env()
+
+    threading.Thread(target=run, daemon=True).start()
 
 
 def _extract(user_id, text):

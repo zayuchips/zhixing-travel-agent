@@ -9,35 +9,43 @@
     Pi 说的是 JSONL 事件流，浏览器拿不到子进程；而且工具结果要落库、要按用户隔离。
     这一层就是「协议适配 + 落库」。
 """
+import hashlib
 import os
 import time
 
 import config
 from . import checker, fallback, guide, local_agent, memory, pi_bridge
+
+# Pi 0.74 起不再内置 MCP，模型拿不到工具；默认改走自己的工具循环，
+# 想回到 Pi 设 AGENT_ENGINE=pi 即可（前提是那版 Pi 还支持 MCP）。
+_USE_LOCAL = os.environ.get("AGENT_ENGINE", "local").strip().lower() != "pi"
 from . import attachments as attach_mod
 
 # 降级时附在回复末尾的说明。不用小字糊弄过去——用户必须知道这不是智能体在思考。
 _NOTE = ("\n\n---\n> 当前为**降级模式**：由本地规则编排 + 真实工具调用生成，不是 Pi 智能体。"
          "配好模型凭据后会切回。")
 
-# 模型凭据类硬错误（401/403）冷却一段时间，别让每轮对话都白等一次失败
-# Pi 0.74 起不再内置 MCP，模型拿不到工具；默认改走自己的工具循环，
-# 想回到 Pi 设 AGENT_ENGINE=pi 即可（前提是那版 Pi 还支持 MCP）。
-_USE_LOCAL = os.environ.get("AGENT_ENGINE", "local").strip().lower() != "pi"
-
-_MODEL_DOWN_UNTIL = 0.0
+# 模型凭据类硬错误（401/403）冷却一段时间，别让每轮对话都白等一次失败。
+# 按「接口 + Key + 模型」分组：某个用户填错 Key 只冷却他自己，不连累别人。
+_MODEL_DOWN = {}
 _MODEL_DOWN_TTL = 120.0
 _HARD_ERROR = ("401", "403", "unauthorized", "invalid api key", "forbidden", "not allowed")
 
 
+def _model_key():
+    raw = "%s|%s|%s" % (config.LLM_BASE_URL, config.LLM_API_KEY, config.LLM_MODEL)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
 def _model_down():
-    return time.time() < _MODEL_DOWN_UNTIL
+    return time.time() < _MODEL_DOWN.get(_model_key(), 0.0)
 
 
 def _mark_model_down(msg):
-    global _MODEL_DOWN_UNTIL
     if any(k in (msg or "").lower() for k in _HARD_ERROR):
-        _MODEL_DOWN_UNTIL = time.time() + _MODEL_DOWN_TTL
+        if len(_MODEL_DOWN) > 200:
+            _MODEL_DOWN.clear()
+        _MODEL_DOWN[_model_key()] = time.time() + _MODEL_DOWN_TTL
 
 
 def _dur(minutes):

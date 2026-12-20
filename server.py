@@ -246,10 +246,19 @@ class Handler(BaseHTTPRequestHandler):
         return db.user_by_token(self._token())
 
     # ---------------- 路由 ----------------
+    def _apply_request_keys(self):
+        """登录用户自己在设置页填的 Key / 模型名只作用于当前请求线程。"""
+        try:
+            user = self._user()
+        except Exception:  # noqa: BLE001
+            user = None
+        config.set_request_env(db.user_settings_get(user["id"]) if user else None)
+
     def _handle(self, method):
         self._raw_body = None
         try:
             try:
+                self._apply_request_keys()
                 self._route(method)
             except ClientGone:
                 pass  # 客户端先走了，安静收场
@@ -262,6 +271,7 @@ class Handler(BaseHTTPRequestHandler):
                 except (ClientGone,) + _GONE:
                     self.close_connection = True
         finally:
+            config.clear_request_env()
             self._drain_body()
 
     def do_GET(self):
@@ -395,9 +405,10 @@ class Handler(BaseHTTPRequestHandler):
                 updates["LLM_API_KEY"] = body["model_key"].strip()
             if not updates:
                 return self._error(400, "没有要保存的字段")
-            changed = config.update_env(updates)
-            pi_bridge.shutdown()  # provider/model 是启动参数，改了必须重建进程
-            return self._json({"ok": True, "changed": sorted(changed)})
+            # 按账号存，不写服务器 .env：每个用户的 Key 只用于自己的请求
+            db.user_settings_set(user["id"], updates)
+            config.set_request_env(db.user_settings_get(user["id"]))
+            return self._json({"ok": True, "changed": sorted(updates)})
 
         # ---------------- 长期记忆 ----------------
         if method == "GET" and path == "/api/memories":
